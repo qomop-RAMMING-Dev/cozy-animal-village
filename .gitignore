@@ -136,3 +136,15 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# AI 채팅 서버 (Python)
+# API 키 등 비밀 값
+/[Ss]erver/.env
+# 가상 환경, 캐시
+/[Ss]erver/.venv/
+/[Ss]erver/venv/
+__pycache__/
+*.pyc
+# 로컬 SQLite 데이터 (대화 기록, 기억)
+/[Ss]erver/*.db
+/[Ss]erver/*.sqlite3
