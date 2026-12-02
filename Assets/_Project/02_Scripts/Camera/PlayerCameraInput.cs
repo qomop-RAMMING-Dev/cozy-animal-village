@@ -15,6 +15,15 @@ public class PlayerCameraInput : MonoBehaviour
 
     private CinemachineOrbitalFollow _orbitalFollow;
 
+    // Radius가 0일 때 0으로 나누는 것을 방지하기 위한 최솟값.
+    private const float MIN_RADIUS = 0.01f;
+
+    // 휠 입력으로 정해진 목표 거리 배율. 실제 RadialAxis.Value는 이 값을 부드럽게 따라감.
+    private float _targetRadialScale;
+
+    // SmoothDamp가 프레임 간 속도를 기억하는 데 사용함.
+    private float _radialScaleVelocity;
+
     private void Awake()
     {
         _orbitalFollow = GetComponent<CinemachineOrbitalFollow>();
@@ -31,14 +40,22 @@ public class PlayerCameraInput : MonoBehaviour
             Debug.LogError($"[{nameof(PlayerCameraInput)}] CameraSettings가 할당되지 않았습니다.", this);
             enabled = false;
         }
+
+        // 시작 시점의 거리 배율을 목표값으로 사용해 첫 프레임에 카메라가 튀지 않게 함.
+        _targetRadialScale = _orbitalFollow.RadialAxis.Value;
     }
 
     private void Update()
     {
-        // 커서가 잠겨 있지 않으면(UI 열림, 에디터 Esc, 창 포커스 이탈) 마우스 이동을 카메라 회전으로 사용하지 않음.
-        if (Cursor.lockState != CursorLockMode.Locked) return;
+        // 커서가 잠겨 있을 때만 입력을 반영함 (UI 열림, 에디터 Esc, 창 포커스 이탈 시 무시).
+        if (Cursor.lockState == CursorLockMode.Locked)
+        {
+            ApplyRotation(_inputReader.LookInput);
+            UpdateZoomTarget(_inputReader.ZoomInput);
+        }
 
-        ApplyRotation(_inputReader.LookInput);
+        // 입력이 막혀도 이미 진행 중이던 줌 보간은 끝까지 진행함.
+        SmoothZoom(Time.deltaTime);
     }
 
     /// <summary>
@@ -57,12 +74,46 @@ public class PlayerCameraInput : MonoBehaviour
             pitchDelta = -pitchDelta;
 
         // ClampValue: Wrap이 켜진 좌우 축은 -180~180 범위를 순환시키고,
-        // Warp이 꺼진 상하 축은 Range 안으로 제한함.
+        // Wrap이 꺼진 상하 축은 Range 안으로 제한함.
         _orbitalFollow.HorizontalAxis.Value =
             _orbitalFollow.HorizontalAxis.ClampValue(
                 _orbitalFollow.HorizontalAxis.Value + yawDelta);
         _orbitalFollow.VerticalAxis.Value =
             _orbitalFollow.VerticalAxis.ClampValue(
                 _orbitalFollow.VerticalAxis.Value + pitchDelta);
+    }
+
+    /// <summary>
+    /// 휠 입력 방향에 따라 목표 거리 배율을 갱신함.
+    /// </summary>
+    private void UpdateZoomTarget(float zoomInput)
+    {
+        if (Mathf.Approximately(zoomInput, 0f)) return;
+
+        // 휠 값의 크기는 플랫폼/설정에 따라 다를 수 있어 방향(부호)만 사용함.
+        // 휠을 위로 굴리면(+) 가까워져야 하므로 거리 배율을 줄임.
+        float direction = Mathf.Sign(zoomInput);
+
+        // Sphere 모드에서 실제 거리 = Radius x RadialAxis.Value 이므로,
+        // 미터 단위 설정값을 Radius로 나누어 배율 단위로 변환함.
+        float scaleStep = _settings.ZoomStep / Mathf.Max(_orbitalFollow.Radius, MIN_RADIUS);
+
+        // ClampValue: Wrap이 꺼진 RadialAxis는 Range 안으로 제한됨 (최소/최대 줌 거리)
+        _targetRadialScale =
+            _orbitalFollow.RadialAxis.ClampValue(_targetRadialScale - direction * scaleStep);
+    }
+
+    /// <summary>
+    /// 현재 거리 배율을 목표 배율로 부드럽게 이동시킴.
+    /// </summary>
+    private void SmoothZoom(float deltaTime)
+    {
+        _orbitalFollow.RadialAxis.Value = Mathf.SmoothDamp(
+            _orbitalFollow.RadialAxis.Value,
+            _targetRadialScale,
+            ref _radialScaleVelocity,
+            _settings.ZoomSmoothTime,
+            Mathf.Infinity,
+            deltaTime);
     }
 }

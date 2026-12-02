@@ -495,7 +495,7 @@ MonoBehaviour:
   RadialAxis:
     Value: 1
     Center: 1
-    Range: {x: 1, y: 1}
+    Range: {x: 0.5, y: 1.5}
     Wrap: 0
     Recentering:
       Enabled: 0
