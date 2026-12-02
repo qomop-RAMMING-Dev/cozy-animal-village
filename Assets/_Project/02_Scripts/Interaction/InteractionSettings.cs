@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// 플레이어 상호작용 대상 감지 및 선택에 사용되는 설정 데이터.
-/// 런타임 상태(현재 대사 등)는 저장하지 않고, 읽기 전용 프로퍼티로만 값을 제공함.
+/// 런타임 상태(현재 대상 등)는 저장하지 않고, 읽기 전용 프로퍼티로만 값을 제공함.
 /// </summary>
 [CreateAssetMenu(fileName = "InteractionSettings", menuName = "CozyAnimalVillage/Interaction/Interaction Settings")]
 public class InteractionSettings : ScriptableObject
