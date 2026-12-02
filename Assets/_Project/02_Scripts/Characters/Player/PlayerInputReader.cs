@@ -58,7 +58,7 @@ public class PlayerInputReader : MonoBehaviour, GameInput.IGameplayActions
 
     public void OnRotateCamera(InputAction.CallbackContext context)
     {
-        // OneModifier 컴포지트: 우클릭을 누르고 있을 때만 마우스 delta가 전달됨.
+        // 마우스 이동량(delta)을 그대로 전달함.
         LookInput = context.ReadValue<Vector2>();
     }
 
