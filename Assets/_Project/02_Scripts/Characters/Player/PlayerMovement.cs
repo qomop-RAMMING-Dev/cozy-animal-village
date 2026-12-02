@@ -96,7 +96,7 @@ public class PlayerMovement : MonoBehaviour
         Vector3 right = Vector3.Cross(Vector3.up, forward);
 
         // forward와 right는 서로 수직인 단위 벡터이므로, 결과 벡터의 크기는 입력 크기(최대 1)와 같음.
-        return forward * input.y + Vector3.right * input.x;
+        return forward * input.y + right * input.x;
     }
 
     /// <summary>
@@ -117,7 +117,7 @@ public class PlayerMovement : MonoBehaviour
     /// <summary>
     /// 접지 상태에 따라 수직 속도를 갱신함.
     /// </summary>
-    private void ApplyGravity (float deltaTime)
+    private void ApplyGravity(float deltaTime)
     {
         if (_characterController.isGrounded && _verticalVelocity < 0f)
         {
