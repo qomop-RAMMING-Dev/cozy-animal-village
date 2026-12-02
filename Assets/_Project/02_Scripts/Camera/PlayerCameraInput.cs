@@ -35,6 +35,9 @@ public class PlayerCameraInput : MonoBehaviour
 
     private void Update()
     {
+        // 커서가 잠겨 있지 않으면(UI 열림, 에디터 Esc, 창 포커스 이탈) 마우스 이동을 카메라 회전으로 사용하지 않음.
+        if (Cursor.lockState != CursorLockMode.Locked) return;
+
         ApplyRotation(_inputReader.LookInput);
     }
 
@@ -53,7 +56,7 @@ public class PlayerCameraInput : MonoBehaviour
         if (_settings.InvertY)
             pitchDelta = -pitchDelta;
 
-        // ClampValue: Warp이 켜진 좌우 축은 -180~180 범위를 순환시키고,
+        // ClampValue: Wrap이 켜진 좌우 축은 -180~180 범위를 순환시키고,
         // Warp이 꺼진 상하 축은 Range 안으로 제한함.
         _orbitalFollow.HorizontalAxis.Value =
             _orbitalFollow.HorizontalAxis.ClampValue(
