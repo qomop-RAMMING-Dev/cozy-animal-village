@@ -148,3 +148,5 @@ __pycache__/
 # 로컬 SQLite 데이터 (대화 기록, 기억)
 /[Ss]erver/*.db
 /[Ss]erver/*.sqlite3
+# Groq 검증 원본 결과 (실행마다 생성, 결론은 RESULT.md에 기록)
+/[Ss]erver/validation/results/
