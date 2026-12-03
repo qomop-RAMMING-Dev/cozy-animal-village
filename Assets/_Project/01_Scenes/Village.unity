@@ -1484,6 +1484,7 @@ GameObject:
   - component: {fileID: 1937579265}
   - component: {fileID: 1937579264}
   - component: {fileID: 1937579267}
+  - component: {fileID: 1937579268}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -1651,6 +1652,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractor
   _settings: {fileID: 11400000, guid: 993871619b5d4674db68587209c1b9a4, type: 2}
+--- !u!114 &1937579268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937579259}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac701029a2a05644fba5808da4b04510, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueInputReader
 --- !u!1 &1982755469
 GameObject:
   m_ObjectHideFlags: 0
