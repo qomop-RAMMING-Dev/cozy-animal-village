@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 
 /// <summary>
 /// 플레이어와 NPC 사이의 대화 세션을 관리하는 컴포넌트.
-/// 대화 시작/종료, 진행 상태, 입력 모드 및 커서 전환을 담당하고, 화면 표시는 이벤트를 통해 UI에 맡김.
+/// 대화 시작/종료, 진행 상태, 입력 모드 및 커서 전환, AI 서버 응답 요청을 담당하고, 화면 표시는 이벤트를 통해 UI에 맡김.
 /// </summary>
 [RequireComponent(typeof(PlayerInputReader))]
 [RequireComponent(typeof(PlayerInteractor))]
@@ -11,14 +13,27 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class PlayerDialogueController : MonoBehaviour
 {
-    // 인사말이 없는 NPC에게 말을 걸었을 때 표시할 대체 대사.
+    // 인사말과 대체 대사가 모두 없는 NPC에게 표시할 대사.
     private const string FALLBACK_LINE = "...";
 
     [SerializeField] private CursorLockController _cursorLockController;
 
+    [Header("AI Chat")]
+    [Tooltip("비어 있으면 AI 서버를 호출하지 않고 NPC의 대체 대사만 보여줌.")]
+    [SerializeField] private AiChatSettings _aiChatSettings;
+
+    [Tooltip("AI 대화 요청에 들어갈 게임 상태를 제공함. AI Chat Settings가 있으면 필수.")]
+    [SerializeField] private ChatContextProvider _chatContextProvider;
+
     private PlayerInputReader _playerInputReader;
     private PlayerInteractor _playerInteractor;
     private DialogueInputReader _dialogueInputReader;
+
+    // AI 설정이 없거나 잘못되었으면 null이며, 이때는 대체 대사만 사용함.
+    private AiChatClient _aiChatClient;
+
+    // 진행 중인 AI 요청의 취소용. 대화가 끝나면 취소해서 늦게 온 응답이 다음 대화에 섞이지 않게 함.
+    private CancellationTokenSource _replyCancellation;
 
     private NPC _currentNpc;
     private DialogueState _state = DialogueState.Idle;
@@ -51,7 +66,10 @@ public class PlayerDialogueController : MonoBehaviour
         {
             Debug.LogError($"[{nameof(PlayerDialogueController)}] CursorLockController가 할당되지 않았습니다.", this);
             enabled = false;
+            return;
         }
+
+        InitializeAiChat();
     }
 
     private void OnEnable()
@@ -101,7 +119,9 @@ public class PlayerDialogueController : MonoBehaviour
         if (string.IsNullOrWhiteSpace(message)) return false;
 
         SetState(DialogueState.WaitingForResponse);
-        RequestNpcReply(message.Trim());
+
+        // 응답은 나중에 도착하므로 기다리지 않고 바로 반환함. 결과는 ReceiveNpcReply에서 처리함.
+        _ = RequestNpcReplyAsync(message.Trim());
 
         return true;
     }
@@ -113,6 +133,7 @@ public class PlayerDialogueController : MonoBehaviour
     {
         if (!IsInDialogue) return;
 
+        CancelPendingReply();
         _currentNpc = null;
         SetState(DialogueState.Idle);
 
@@ -126,12 +147,77 @@ public class PlayerDialogueController : MonoBehaviour
     }
 
     /// <summary>
-    /// NPC에게 응답을 요청함.
-    /// AI 연동 전까지는 인사말 중 하나를 즉시 응답으로 사용하며, 이후 비동기 AI 호출로 교체할 예정.
+    /// AI 설정을 확인하고 서버 클라이언트를 만듦. 설정이 없으면 대체 대사만 쓰는 모드로 동작함.
     /// </summary>
-    private void RequestNpcReply(string playerMessage)
+    private void InitializeAiChat()
     {
-        ReceiveNpcReply(GetRandomGreeting(_currentNpc.Data));
+        if (_aiChatSettings == null) return;
+
+        if (_chatContextProvider == null)
+        {
+            Debug.LogWarning($"[{nameof(PlayerDialogueController)}] ChatContextProvider가 없어 AI 대화를 사용하지 않습니다.", this);
+            return;
+        }
+
+        _aiChatClient = new AiChatClient(_aiChatSettings);
+    }
+
+    /// <summary>
+    /// NPC에게 응답을 요청함. AI 대화를 쓰는 NPC는 서버를 호출하고, 실패하면 대체 대사를 보여줌.
+    /// </summary>
+    private async Awaitable RequestNpcReplyAsync(string playerMessage)
+    {
+        NPCData npcData = _currentNpc.Data;
+
+        if (_aiChatClient == null || !npcData.UsesAiChat)
+        {
+            ReceiveNpcReply(GetFallbackLine(npcData));
+            return;
+        }
+
+        CancelPendingReply();
+        _replyCancellation = new CancellationTokenSource();
+        CancellationToken token = _replyCancellation.Token;
+
+        string reply;
+        try
+        {
+            ChatRequest request = _chatContextProvider.CreateRequest(npcData, playerMessage);
+            ChatResult result = await _aiChatClient.SendAsync(request, token);
+
+            if (result.IsSuccess)
+            {
+                // 감정(result.Emotion)은 캐릭터 연출이 생기면 이벤트로 전달할 예정.
+                reply = result.Dialogue;
+            }
+            else
+            {
+                Debug.LogWarning($"[{nameof(PlayerDialogueController)}] AI 응답 실패, 대체 대사 사용: {result.Error}", this);
+                reply = GetFallbackLine(npcData);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // 응답을 기다리는 동안 대화가 끝남. 결과를 버림.
+            return;
+        }
+        catch (Exception e)
+        {
+            // fire-and-forget으로 호출되므로, 예상하지 못한 예외도 여기서 기록하고 대화가 멈추지 않게 함.
+            Debug.LogException(e, this);
+            reply = GetFallbackLine(npcData);
+        }
+
+        ReceiveNpcReply(reply);
+    }
+
+    private void CancelPendingReply()
+    {
+        if (_replyCancellation == null) return;
+
+        _replyCancellation.Cancel();
+        _replyCancellation.Dispose();
+        _replyCancellation = null;
     }
 
     /// <summary>
@@ -182,10 +268,24 @@ public class PlayerDialogueController : MonoBehaviour
 
     private static string GetRandomGreeting(NPCData data)
     {
-        var greetings = data.Greetings;
-        if (greetings.Count == 0) return FALLBACK_LINE;
+        return GetRandomLine(data.Greetings);
+    }
+
+    /// <summary>
+    /// AI 응답 대신 보여줄 대사. 대체 대사가 없으면 인사말을 사용함.
+    /// </summary>
+    private static string GetFallbackLine(NPCData data)
+    {
+        return data.FallbackLines.Count > 0
+            ? GetRandomLine(data.FallbackLines)
+            : GetRandomLine(data.Greetings);
+    }
+
+    private static string GetRandomLine(IReadOnlyList<string> lines)
+    {
+        if (lines.Count == 0) return FALLBACK_LINE;
 
         // Random.Range(int, int)는 최댓값을 포함하지 않으므로 Count를 그대로 사용함.
-        return greetings[UnityEngine.Random.Range(0, greetings.Count)];
+        return lines[UnityEngine.Random.Range(0, lines.Count)];
     }
 }
