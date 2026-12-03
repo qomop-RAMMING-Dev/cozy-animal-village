@@ -3,7 +3,8 @@ Groq 호출 클라이언트
 
 - 2단계 검증 결과(validation/RESULT.md)대로 gpt-oss-120b + reasoning_effort=low + json_schema를 씀.
 - 응답을 검증해 LlmReply로 돌려주고, 실패는 ErrorCode로 분류한 LlmError로 던짐.
-- 재시도는 하지 않음. 실패하면 Unity가 바로 고정 대사로 넘어가게 함.
+- 형식이 틀린 응답(INVALID_LLM_OUTPUT)만 1회 재요청함 (기획서 9.1).
+  요청 한도, 시간 초과, 장애는 재요청하지 않고 바로 실패를 돌려 Unity가 고정 대사로 넘어가게 함.
 """
 
 import json
@@ -24,8 +25,10 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 DEFAULT_REASONING_EFFORT = "low"
-# 2단계 p95 지연이 0.8초 정도였으므로, 10초를 넘기면 장애로 보고 끊음
-DEFAULT_TIMEOUT_SEC = 10.0
+# 2단계 p95 지연이 0.8초 정도였으므로, 6초를 넘기면 장애로 보고 끊음.
+# 형식 오류 재요청까지 최악 12초 → Unity 쪽 시간 초과(AiChatSettings, 15초)보다 짧아야
+# Unity가 고정 대사를 보여준 뒤에 서버가 대화를 저장하는 어긋남이 생기지 않음.
+DEFAULT_TIMEOUT_SEC = 6.0
 # 추론 토큰도 출력 토큰에 포함되므로 대사 길이보다 넉넉하게 잡음 (2단계와 같은 값)
 MAX_COMPLETION_TOKENS = 1024
 
@@ -84,7 +87,23 @@ class LlmClient:
         await self._client.close()
 
     async def generate_reply(self, messages: list[dict]) -> LlmReply:
-        """Groq를 1회 호출하고 검증된 대답을 돌려줌. 실패하면 LlmError를 던짐."""
+        """
+        검증된 대답을 돌려줌. 실패하면 LlmError를 던짐.
+        형식이 틀린 응답이면 같은 messages로 1회 재요청함 (최악의 경우 Groq 2회 호출).
+        """
+        try:
+            return await self._request_once(messages)
+        except LlmError as e:
+            # 형식 오류는 모델 출력이 매번 달라서 다시 보내면 성공할 수 있음.
+            # 나머지 원인은 바로 다시 보내도 같은 결과일 가능성이 커서 재요청하지 않음.
+            if e.code != ErrorCode.INVALID_LLM_OUTPUT:
+                raise
+            logger.warning("응답 형식 오류, 1회 재요청: %s", e)
+
+        return await self._request_once(messages)
+
+    async def _request_once(self, messages: list[dict]) -> LlmReply:
+        """Groq를 1회 호출하고 응답을 검증함."""
         try:
             completion = await self._client.chat.completions.create(
                 model=self._model,
