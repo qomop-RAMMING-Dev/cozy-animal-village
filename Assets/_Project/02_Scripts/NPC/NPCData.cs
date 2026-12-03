@@ -8,6 +8,10 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "NPCData", menuName = "CozyAnimalVillage/NPC/NPC Data")]
 public class NPCData : ScriptableObject
 {
+    // Server/schemas.py의 MAX_PERSONA_LENGTH, MAX_LIST_ITEM_LENGTH와 같은 값.
+    private const int MAX_PERSONA_LENGTH = 4000;
+    private const int MAX_STORY_LENGTH = 100;
+
     [Header("Identity")]
     [Tooltip("저장 데이터와 AI 대화 기록의 키로 사용. 한 번 정하면 바꾸지 않음.")]
     [SerializeField] private string _npcId;
@@ -19,8 +23,18 @@ public class NPCData : ScriptableObject
     [SerializeField] private string _species;
 
     [Header("Dialogue")]
-    [Tooltip("대화 시스템이 생기기 전 테스트용이자, 이후 대체 대사로 사용.")]
+    [Tooltip("대화를 시작할 때 보여줄 대사. AI 대화를 쓰지 않는 NPC는 응답으로도 사용함.")]
     [SerializeField] private string[] _greetings = System.Array.Empty<string>();
+
+    [Tooltip("AI 서버 연결 실패나 시간 초과 시 보여줄 대사. 비어 있으면 인사말을 대신 사용함.")]
+    [SerializeField] private string[] _fallbackLines = System.Array.Empty<string>();
+
+    [Header("AI Chat")]
+    [Tooltip("AI 프롬프트의 캐릭터 설정(말투, 성격, 아는 것). 비어 있으면 AI 대화를 쓰지 않고 대체 대사만 보여줌.")]
+    [SerializeField, TextArea(5, 30)] private string _persona;
+
+    [Tooltip("호감도 단계에 따라 털어놓을 수 있는 숨은 이야기.")]
+    [SerializeField] private NpcStory[] _stories = System.Array.Empty<NpcStory>();
 
     public string NpcId => _npcId;
     public string DisplayName => _displayName;
@@ -29,10 +43,32 @@ public class NPCData : ScriptableObject
     /// <summary> 인사말 목록. 외부에서 수정하지 못하도록 읽기 전용으로 제공함. </summary>
     public IReadOnlyList<string> Greetings => _greetings;
 
+    /// <summary> AI 대화 실패 시 보여줄 대사 목록. </summary>
+    public IReadOnlyList<string> FallbackLines => _fallbackLines;
+
+    /// <summary> AI 대화에 쓸 페르소나. </summary>
+    public string Persona => _persona;
+
+    /// <summary> 페르소나가 있어 AI 대화를 쓸 수 있는지 여부. </summary>
+    public bool UsesAiChat => !string.IsNullOrWhiteSpace(_persona);
+
+    /// <summary> 단계별 숨은 이야기 목록. </summary>
+    public IReadOnlyList<NpcStory> Stories => _stories;
+
     private void OnValidate()
     {
         // Id는 저장 데이터의 키이므로 자동으로 채우지 않고, 비어있으면 경고만 함.
         if (string.IsNullOrWhiteSpace(_npcId))
             Debug.LogWarning($"[{nameof(NPCData)}] '{name}'의 NPC Id가 비어 있습니다.", this);
+
+        // 서버(Server/schemas.py)가 길이를 넘는 요청을 거부하므로, 미리 알 수 있게 경고함.
+        if (_persona != null && _persona.Trim().Length > MAX_PERSONA_LENGTH)
+            Debug.LogWarning($"[{nameof(NPCData)}] '{name}'의 페르소나가 {MAX_PERSONA_LENGTH}자를 넘습니다.", this);
+
+        foreach (NpcStory story in _stories)
+        {
+            if (story.Text != null && story.Text.Trim().Length > MAX_STORY_LENGTH)
+                Debug.LogWarning($"[{nameof(NPCData)}] '{name}'의 숨은 이야기가 {MAX_STORY_LENGTH}자를 넘습니다.", this);
+        }
     }
 }
