@@ -2,4 +2,7 @@
 groq>=0.13.0
 python-dotenv>=1.0.0
 
-# 8단계(AI 채팅 서버)에서 fastapi, uvicorn 등을 추가합니다.
+# 8단계: AI 채팅 서버
+fastapi>=0.115.0
+uvicorn>=0.32.0
+pydantic>=2.11.0
