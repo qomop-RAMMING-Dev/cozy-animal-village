@@ -25,8 +25,10 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_MODEL = "openai/gpt-oss-120b"
 DEFAULT_REASONING_EFFORT = "low"
-# 2단계 p95 지연이 0.8초 정도였으므로, 10초를 넘기면 장애로 보고 끊음
-DEFAULT_TIMEOUT_SEC = 10.0
+# 2단계 p95 지연이 0.8초 정도였으므로, 6초를 넘기면 장애로 보고 끊음.
+# 형식 오류 재요청까지 최악 12초 → Unity 쪽 시간 초과(AiChatSettings, 15초)보다 짧아야
+# Unity가 고정 대사를 보여준 뒤에 서버가 대화를 저장하는 어긋남이 생기지 않음.
+DEFAULT_TIMEOUT_SEC = 6.0
 # 추론 토큰도 출력 토큰에 포함되므로 대사 길이보다 넉넉하게 잡음 (2단계와 같은 값)
 MAX_COMPLETION_TOKENS = 1024
 
