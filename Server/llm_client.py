@@ -1,0 +1,159 @@
+"""
+Groq 호출 클라이언트
+
+- 2단계 검증 결과(validation/RESULT.md)대로 gpt-oss-120b + reasoning_effort=low + json_schema를 씀.
+- 응답을 검증해 LlmReply로 돌려주고, 실패는 ErrorCode로 분류한 LlmError로 던짐.
+- 재시도는 하지 않음. 실패하면 Unity가 바로 고정 대사로 넘어가게 함.
+"""
+
+import json
+import logging
+from dataclasses import dataclass
+
+from groq import (
+    APIConnectionError,
+    APIStatusError,
+    APITimeoutError,
+    AsyncGroq,
+    RateLimitError,
+)
+
+from schemas import EMOTION_FROM_KOREAN, Emotion, ErrorCode
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_MODEL = "openai/gpt-oss-120b"
+DEFAULT_REASONING_EFFORT = "low"
+# 2단계 p95 지연이 0.8초 정도였으므로, 10초를 넘기면 장애로 보고 끊음
+DEFAULT_TIMEOUT_SEC = 10.0
+# 추론 토큰도 출력 토큰에 포함되므로 대사 길이보다 넉넉하게 잡음 (2단계와 같은 값)
+MAX_COMPLETION_TOKENS = 1024
+
+# Groq에 넘기는 응답 스키마. 감정 목록은 schemas.EMOTION_FROM_KOREAN 한 곳에서만 관리함.
+RESPONSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "dialogue": {"type": "string"},
+        "emotion": {"type": "string", "enum": list(EMOTION_FROM_KOREAN)},
+    },
+    "required": ["dialogue", "emotion"],
+    "additionalProperties": False,
+}
+
+RESPONSE_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {"name": "npc_reply", "strict": True, "schema": RESPONSE_SCHEMA},
+}
+
+
+@dataclass(frozen=True)
+class LlmReply:
+    """검증을 통과한 NPC 대답. emotion_ko는 DB 저장용, emotion은 Unity 응답용."""
+
+    dialogue: str
+    emotion_ko: str
+    emotion: Emotion
+
+
+class LlmError(Exception):
+    """Groq 호출 실패. code는 Unity 응답과 로그에 씀."""
+
+    def __init__(self, code: ErrorCode, detail: str, retry_after_sec: float | None = None) -> None:
+        super().__init__(f"{code}: {detail}")
+        self.code = code
+        self.retry_after_sec = retry_after_sec
+
+
+class LlmClient:
+    """Groq에 messages를 보내고 NPC 대답을 검증함. 서버가 실행되는 동안 1개를 재사용함."""
+
+    def __init__(
+        self,
+        api_key: str,
+        model: str = DEFAULT_MODEL,
+        reasoning_effort: str = DEFAULT_REASONING_EFFORT,
+        timeout_sec: float = DEFAULT_TIMEOUT_SEC,
+    ) -> None:
+        # max_retries=0: SDK의 자동 재시도를 끔. 재시도하면 플레이어가 그만큼 더 기다림.
+        self._client = AsyncGroq(api_key=api_key, timeout=timeout_sec, max_retries=0)
+        self._model = model
+        self._reasoning_effort = reasoning_effort
+
+    async def close(self) -> None:
+        """HTTP 연결을 닫음. 서버 종료 시 호출함."""
+        await self._client.close()
+
+    async def generate_reply(self, messages: list[dict]) -> LlmReply:
+        """Groq를 1회 호출하고 검증된 대답을 돌려줌. 실패하면 LlmError를 던짐."""
+        try:
+            completion = await self._client.chat.completions.create(
+                model=self._model,
+                messages=messages,
+                response_format=RESPONSE_FORMAT,
+                max_completion_tokens=MAX_COMPLETION_TOKENS,
+                # reasoning_effort는 SDK 버전에 따라 인자로 없을 수 있어 extra_body로 넣음 (2단계와 같음)
+                extra_body={"reasoning_effort": self._reasoning_effort},
+            )
+        # 예외 순서가 중요함:
+        # RateLimitError는 APIStatusError의, APITimeoutError는 APIConnectionError의 하위 클래스라
+        # 하위 클래스를 먼저 잡아야 원인이 제대로 분류됨.
+        except RateLimitError as e:
+            raise LlmError(
+                ErrorCode.RATE_LIMITED, str(e), _parse_retry_after(e.response.headers)
+            ) from e
+        except APITimeoutError as e:
+            raise LlmError(ErrorCode.LLM_TIMEOUT, str(e)) from e
+        except APIConnectionError as e:
+            raise LlmError(ErrorCode.LLM_UNAVAILABLE, str(e)) from e
+        except APIStatusError as e:
+            # json_schema 모드에서 모델이 형식을 어기면 Groq가 400(json_validate_failed)을 돌려줌.
+            # 서버 장애가 아니라 모델 출력 문제이므로 따로 분류함.
+            if e.status_code == 400 and "json_validate_failed" in str(e):
+                raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, str(e)) from e
+            raise LlmError(ErrorCode.LLM_UNAVAILABLE, f"HTTP {e.status_code}: {e}") from e
+
+        usage = completion.usage
+        if usage is not None:
+            # RECENT_TURN_LIMIT 조정 근거로 씀
+            logger.info(
+                "Groq usage: prompt=%s completion=%s", usage.prompt_tokens, usage.completion_tokens
+            )
+
+        choice = completion.choices[0]
+        return parse_reply(choice.message.content, choice.finish_reason)
+
+
+def parse_reply(content: str | None, finish_reason: str | None = None) -> LlmReply:
+    """모델 출력 문자열을 검증해 LlmReply로 바꿈. 형식이 틀리면 INVALID_LLM_OUTPUT."""
+    if not content:
+        raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, f"빈 응답 (finish_reason={finish_reason})")
+
+    try:
+        data = json.loads(content)
+    except json.JSONDecodeError as e:
+        # finish_reason이 length면 토큰 한도에서 잘린 것
+        raise LlmError(
+            ErrorCode.INVALID_LLM_OUTPUT, f"JSON 파싱 실패 (finish_reason={finish_reason}): {e}"
+        ) from e
+
+    if not isinstance(data, dict):
+        raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, f"JSON 객체가 아님: {type(data).__name__}")
+
+    dialogue = data.get("dialogue")
+    if not isinstance(dialogue, str) or not dialogue.strip():
+        raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, "dialogue 누락 또는 빈 값")
+
+    emotion_ko = data.get("emotion")
+    emotion = EMOTION_FROM_KOREAN.get(emotion_ko) if isinstance(emotion_ko, str) else None
+    if emotion is None:
+        raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, f"emotion 값 오류: {emotion_ko!r}")
+
+    return LlmReply(dialogue=dialogue.strip(), emotion_ko=emotion_ko, emotion=emotion)
+
+
+def _parse_retry_after(headers) -> float | None:
+    """429 응답의 retry-after 헤더(초)를 읽음. 없거나 숫자가 아니면 None."""
+    try:
+        return float(headers.get("retry-after"))
+    except (TypeError, ValueError):
+        return None
