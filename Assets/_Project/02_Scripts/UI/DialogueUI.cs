@@ -8,6 +8,9 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class DialogueUI : MonoBehaviour
 {
+    // NPC 응답을 기다리는 동안 대사 자리에 보여줄 문구.
+    private const string THINKING_TEXT = "생각 중...";
+
     [SerializeField] private PlayerDialogueController _controller;
 
     [Tooltip("대화 중에만 표시되는 패널. 이 컴포넌트가 붙은 오브젝트의 자식이어야 함.")]
@@ -134,6 +137,8 @@ public class DialogueUI : MonoBehaviour
 
         if (canInput)
             _isFocusRequested = true;
+        else if (state == DialogueState.WaitingForResponse)
+            _npcLineText.SetText(THINKING_TEXT);
     }
 
     private void HandleDialogueEnded()
