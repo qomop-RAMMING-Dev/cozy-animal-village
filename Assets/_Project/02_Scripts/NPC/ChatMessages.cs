@@ -1,0 +1,104 @@
+using System.Collections.Generic;
+using Newtonsoft.Json;
+
+// AI 채팅 서버(POST /chat)와 주고받는 JSON 형식.
+// Server/schemas.py와 같은 camelCase 키를 쓰며, 한쪽을 바꾸면 다른 쪽도 함께 고쳐야 함.
+
+/// <summary>
+/// 플레이어 메시지 1개에 대한 대화 요청.
+/// </summary>
+public sealed class ChatRequest
+{
+    public ChatRequest(
+        string saveId,
+        string npcId,
+        string message,
+        ChatWorldState world,
+        ChatRelationship relationship,
+        ChatNpcContext npc)
+    {
+        SaveId = saveId;
+        NpcId = npcId;
+        Message = message;
+        World = world;
+        Relationship = relationship;
+        Npc = npc;
+    }
+
+    [JsonProperty("saveId")] public string SaveId { get; }
+    [JsonProperty("npcId")] public string NpcId { get; }
+    [JsonProperty("message")] public string Message { get; }
+    [JsonProperty("world")] public ChatWorldState World { get; }
+    [JsonProperty("relationship")] public ChatRelationship Relationship { get; }
+    [JsonProperty("npc")] public ChatNpcContext Npc { get; }
+}
+
+/// <summary>
+/// 게임 세계의 현재 상태. 퀘스트와 마을 발전 문장은 프롬프트에 그대로 들어감.
+/// </summary>
+public sealed class ChatWorldState
+{
+    public ChatWorldState(
+        int day,
+        TimeOfDay timeOfDay,
+        IReadOnlyList<string> activeQuests,
+        IReadOnlyList<string> villageProgress)
+    {
+        Day = day;
+        TimeOfDay = timeOfDay;
+        ActiveQuests = activeQuests;
+        VillageProgress = villageProgress;
+    }
+
+    [JsonProperty("day")] public int Day { get; }
+    [JsonProperty("timeOfDay")] public TimeOfDay TimeOfDay { get; }
+    [JsonProperty("activeQuests")] public IReadOnlyList<string> ActiveQuests { get; }
+    [JsonProperty("villageProgress")] public IReadOnlyList<string> VillageProgress { get; }
+}
+
+/// <summary>
+/// 플레이어와 NPC의 관계.
+/// </summary>
+public sealed class ChatRelationship
+{
+    public ChatRelationship(RelationshipStage stage)
+    {
+        Stage = stage;
+    }
+
+    [JsonProperty("stage")] public RelationshipStage Stage { get; }
+}
+
+/// <summary>
+/// NPC 캐릭터 정보. 현재 단계에서 꺼낼 수 있는 이야기만 담음 (정보 차단은 Unity 쪽 책임).
+/// </summary>
+public sealed class ChatNpcContext
+{
+    public ChatNpcContext(string persona, IReadOnlyList<string> unlockedStories)
+    {
+        Persona = persona;
+        UnlockedStories = unlockedStories;
+    }
+
+    [JsonProperty("persona")] public string Persona { get; }
+    [JsonProperty("unlockedStories")] public IReadOnlyList<string> UnlockedStories { get; }
+}
+
+/// <summary>
+/// 성공 응답. NPC 대사와 감정.
+/// </summary>
+public sealed class ChatResponse
+{
+    // Newtonsoft는 [JsonProperty]가 붙은 private setter에도 값을 넣을 수 있음.
+    [JsonProperty("dialogue")] public string Dialogue { get; private set; }
+    [JsonProperty("emotion")] public NpcEmotion Emotion { get; private set; }
+}
+
+/// <summary>
+/// 실패 응답. error 값은 로그에만 쓰고, 화면에는 NPC 고정 대사를 보여줌.
+/// </summary>
+public sealed class ChatErrorResponse
+{
+    [JsonProperty("error")] public string Error { get; private set; }
+    [JsonProperty("retryAfterSec")] public float? RetryAfterSec { get; private set; }
+}
