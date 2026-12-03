@@ -674,6 +674,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 521498964032197499, guid: be0f95ea181c32e4392c79873c968338, type: 3}
+      propertyPath: _data
+      value: 
+      objectReference: {fileID: 11400000, guid: 9c796a5a8bba96a40a76668fd02da061, type: 2}
     - target: {fileID: 5348242755947556767, guid: be0f95ea181c32e4392c79873c968338, type: 3}
       propertyPath: m_Name
       value: NPC_TestCat
