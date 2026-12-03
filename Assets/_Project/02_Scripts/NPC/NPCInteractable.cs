@@ -38,22 +38,19 @@ public class NPCInteractable : MonoBehaviour, IInteractable
         _interactionPrompt = string.Format(PROMPT_FORMAT, _npc.Data.DisplayName);
     }
 
-    // 대화 시스템 도입 시 대화 중 여부 등 상태에 따라 상호작용을 제한할 예정.
+    // 대화 중에는 PlayerDialogueController가 PlayerInteractor를 비활성화하므로 별도의 제한이 필요 없음.
     public bool CanInteract(PlayerInteractor interactor) => true;
 
     public void Interact(PlayerInteractor interactor)
     {
-        NPCData data = _npc.Data;
-        var greetings = data.Greetings;
-
-        if (greetings.Count == 0)
+        // 대화 기능은 플레이어 쪽 컴포넌트가 담당하므로, 상호작용한 플레이어에게서 찾아 대화를 요청함.
+        if (!interactor.TryGetComponent(
+            out PlayerDialogueController dialogueController))
         {
-            Debug.LogWarning($"[{nameof(NPCInteractable)}] '{data.DisplayName}'의 인사말이 없습니다.", this);
+            Debug.LogWarning($"[{nameof(NPCInteractable)}] '{interactor.name}'에 PlayerDialogueController가 없습니다.", this);
             return;
         }
 
-        // Random.Range(int, int)는 최댓값을 포함하지 않으므로 Count를 그대로 사용함.
-        string greeting = greetings[Random.Range(0, greetings.Count)];
-        Debug.Log($"[{data.DisplayName}] {greeting}", this);
+        dialogueController.StartDialogue(_npc);
     }
 }

@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// PlayerDialogueController의 대화 상태를 화면에 표시하고, 플레이어의 입력을 컨트롤러에 전달하는 UI 컴포넌트.
@@ -18,6 +19,12 @@ public class DialogueUI : MonoBehaviour
 
     // 입력창 포커스를 이번 프레임의 입력 처리가 끝난 뒤에 주기 위한 요청 플래그.
     private bool _isFocusRequested;
+
+    // 대화 시작 키(F)의 문자 입력이 입력창에 들어가지 않도록, 눌린 키가 떼어질 때까지 포커스를 미룸.
+    private bool _isWaitingForKeyRelease;
+
+    // 이 컴포넌트가 바꾸기 전의 IME 설정. 파괴될 때 원래대로 되돌기기 위해 보관함.
+    private IMECompositionMode _previousImeMode;
 
     private void Awake()
     {
@@ -38,6 +45,11 @@ public class DialogueUI : MonoBehaviour
         }
 
         _dialoguePanel.SetActive(false);
+
+        // 게임플레이 중에는 IME를 꺼서, 이동 및 상호작용 키가 한글 조합(예: F -> ㄹ)으로 남지 않게 함.
+        // 입력창이 활성화되면 TMP_InputField가 IME를 다시 켬.
+        _previousImeMode = Input.imeCompositionMode;
+        Input.imeCompositionMode = IMECompositionMode.Off;
     }
 
     private void OnEnable()
@@ -68,11 +80,28 @@ public class DialogueUI : MonoBehaviour
             _dialoguePanel.SetActive(false);
 
         _isFocusRequested = false;
+        _isWaitingForKeyRelease = false;
+    }
+
+    private void OnDestroy()
+    {
+        // IME 설정은 게임 전체에 적용되므로, 씬 전환이나 Play Mode 종료 시 원래 값으로 되돌림.
+        Input.imeCompositionMode = _previousImeMode;
     }
 
     private void LateUpdate()
     {
         if (!_isFocusRequested) return;
+        
+        // 대화를 시작한 키가 아직 눌려 있으면 다음 프레임에 다시 확인함.
+        if (_isWaitingForKeyRelease)
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.anyKey.isPressed) return;
+
+            _isWaitingForKeyRelease = false;
+        }
+
         _isFocusRequested = false;
 
         // 요청 이후 대화가 끝났거나 응답 대기로 바뀌었을 수 있으므로 다시 확인함.
@@ -88,6 +117,7 @@ public class DialogueUI : MonoBehaviour
         _npcLineText.SetText(string.Empty);
         _inputField.text = string.Empty;
 
+        _isWaitingForKeyRelease = true;
         _dialoguePanel.SetActive(true);
     }
 
@@ -111,8 +141,12 @@ public class DialogueUI : MonoBehaviour
         _inputField.DeactivateInputField();
         _inputField.text = string.Empty;
 
+        // TMP는 비활성화 시 IME를 Auto로 되돌리므로, 게임플레이 복귀 시 다시 끔.
+        Input.imeCompositionMode = IMECompositionMode.Off;
+
         _dialoguePanel.SetActive(false);
         _isFocusRequested = false;
+        _isWaitingForKeyRelease = false;
     }
 
     private void HandleInputSubmitted(string text)
