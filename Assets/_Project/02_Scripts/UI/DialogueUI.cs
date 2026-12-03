@@ -23,7 +23,7 @@ public class DialogueUI : MonoBehaviour
     // 대화 시작 키(F)의 문자 입력이 입력창에 들어가지 않도록, 눌린 키가 떼어질 때까지 포커스를 미룸.
     private bool _isWaitingForKeyRelease;
 
-    // 이 컴포넌트가 바꾸기 전의 IME 설정. 파괴될 때 원래대로 되돌기기 위해 보관함.
+    // 이 컴포넌트가 바꾸기 전의 IME 설정. 파괴될 때 원래대로 되돌리기 위해 보관함.
     private IMECompositionMode _previousImeMode;
 
     private void Awake()
