@@ -39,6 +39,9 @@ public class PlayerInteractor : MonoBehaviour
     /// <summary> 홀드 진행도(0~1)가 바뀔 때 호출됨. 홀드 중에만 호출됨. </summary>
     public event Action<float> HoldProgressChanged;
 
+    /// <summary> 상호작용이 막혔고 플레이어에게 이유를 알려야 할 때 호출됨 (예: "곡괭이가 필요해."). </summary>
+    public event Action<string> InteractionBlocked;
+
     /// <summary> 현재 선택된 상호작용 대상. 없거나 파괴되었으면 null. </summary>
     public IInteractable CurrentTarget => IsValid(_currentTarget) ? _currentTarget : null;
 
@@ -164,7 +167,7 @@ public class PlayerInteractor : MonoBehaviour
         IInteractable target = _currentTarget;
 
         if (!IsValid(target)) return;
-        if (!target.CanInteract(this)) return;
+        if (!ValidateInteraction(target)) return;
 
         if (target.HoldDuration <= 0f)
         {
@@ -173,6 +176,19 @@ public class PlayerInteractor : MonoBehaviour
         }
 
         StartHold(target);
+    }
+
+    /// <summary>
+    /// 대상과 상호작용할 수 있는지 확인하고, 막혔으며 이유가 있으면 InteractionBlocked를 발생시킴.
+    /// </summary>
+    private bool ValidateInteraction(IInteractable target)
+    {
+        if (target.CanInteract(this, out string blockedReason)) return true;
+
+        if (!string.IsNullOrEmpty(blockedReason))
+            InteractionBlocked?.Invoke(blockedReason);
+
+        return false;
     }
 
     private void OnInteractReleased()
@@ -222,7 +238,7 @@ public class PlayerInteractor : MonoBehaviour
 
         // 홀드하는 동안 상황이 바뀌었을 수 있으므로 실행 직전에 다시 확인함.
         if (!IsValid(target)) return;
-        if (!target.CanInteract(this)) return;
+        if (!ValidateInteraction(target)) return;
 
         target.Interact(this);
     }

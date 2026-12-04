@@ -42,7 +42,11 @@ public class NPCInteractable : MonoBehaviour, IInteractable
     }
 
     // 대화 중에는 PlayerDialogueController가 PlayerInteractor를 비활성화하므로 별도의 제한이 필요 없음.
-    public bool CanInteract(PlayerInteractor interactor) => true;
+    public bool CanInteract(PlayerInteractor interactor, out string blockedReason)
+    {
+        blockedReason = null;
+        return true;
+    }
 
     public void Interact(PlayerInteractor interactor)
     {

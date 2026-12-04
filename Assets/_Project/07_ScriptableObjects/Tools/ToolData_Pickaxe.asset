@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1e5085880fd1c642ba704ed711ffd17, type: 3}
   m_Name: ToolData_Pickaxe
   m_EditorClassIdentifier: Assembly-CSharp::ToolData
-  _displayName: "\uACE1\uAC31\uC774"
+  _displayName: "\uACE1\uAD2D\uC774"
   _icon: {fileID: 0}

@@ -7,7 +7,7 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "ToolData", menuName = "CozyAnimalVillage/Tools/Tool Data")]
 public class ToolData : ScriptableObject
 {
-    [Tooltip("도구 휠과 안내 문구에 표시할 이름 (예: 곡갱이)")]
+    [Tooltip("도구 휠과 안내 문구에 표시할 이름 (예: 곡괭이)")]
     [SerializeField] private string _displayName;
 
     [Tooltip("도구 휠 칸에 표시할 아이콘")]

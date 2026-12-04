@@ -18,8 +18,11 @@ public interface IInteractable
     /// </summary>
     float HoldDuration { get; }
 
-    /// <summary> 현재 상호작용 가능한 상태인지 여부. </summary>
-    bool CanInteract(PlayerInteractor interactor);
+    /// <summary>
+    /// 현재 상호작용 가능한 상태인지 여부.
+    /// </summary>
+    /// <param name="blockedReason"> 불가능할 때 플레이어에게 보여 줄 이유. 안내가 필요 없으면 null. </param>
+    bool CanInteract(PlayerInteractor interactor, out string blockedReason);
 
     /// <summary> 상호작용을 실행함. CanInteract가 true일 때만 호출됨. </summary>
     void Interact(PlayerInteractor interactor);
