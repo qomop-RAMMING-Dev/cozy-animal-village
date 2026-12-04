@@ -22,6 +22,9 @@ public class NPCInteractable : MonoBehaviour, IInteractable
     public Vector3 InteractionPosition =>
         _interactionPoint != null ? _interactionPoint.position : transform.position;
 
+    // 대화는 누르는 즉시 시작함.
+    public float HoldDuration => 0f;
+
     private void Awake()
     {
         _npc = GetComponent<NPC>();
