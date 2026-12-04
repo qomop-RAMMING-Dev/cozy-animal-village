@@ -674,10 +674,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 521498964032197499, guid: be0f95ea181c32e4392c79873c968338, type: 3}
-      propertyPath: _data
+    - target: {fileID: 4386753898783385033, guid: be0f95ea181c32e4392c79873c968338, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 11400000, guid: 9c796a5a8bba96a40a76668fd02da061, type: 2}
+      objectReference: {fileID: 2100000, guid: 9f78e45f8672aff4bb68024de79070b4, type: 2}
     - target: {fileID: 5348242755947556767, guid: be0f95ea181c32e4392c79873c968338, type: 3}
       propertyPath: m_Name
       value: NPC_TestCat
@@ -727,56 +727,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: be0f95ea181c32e4392c79873c968338, type: 3}
---- !u!1 &275338833
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 275338835}
-  - component: {fileID: 275338834}
-  m_Layer: 0
-  m_Name: ChatContextProvider
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &275338834
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 275338833}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f5e58122d82ea8c4e9e0138eb0e6421d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ChatContextProvider
-  _saveId: dev-save
-  _day: 1
-  _timeOfDay: 1
-  _relationshipStage: 0
-  _activeQuests: []
-  _villageProgress: []
---- !u!4 &275338835
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 275338833}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &281159834
 GameObject:
   m_ObjectHideFlags: 0
@@ -1138,7 +1088,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: c3b8acdc601c405408148441d24f1ac5, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1243,7 +1193,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: dc31553062ff3b94abfe2831747d33a6, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2620,7 +2570,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 6d46b908c10e89b4faf50c612669f36a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2758,7 +2708,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerDialogueController
   _cursorLockController: {fileID: 1982755470}
   _aiChatSettings: {fileID: 11400000, guid: dce769ce7d676d949b69d83fa765acba, type: 2}
-  _chatContextProvider: {fileID: 275338834}
+  _chatContextProvider: {fileID: 2062333790}
 --- !u!1 &1982755469
 GameObject:
   m_ObjectHideFlags: 0
@@ -2940,6 +2890,56 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2019930349}
   m_CullTransparentMesh: 1
+--- !u!1 &2062333789
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2062333791}
+  - component: {fileID: 2062333790}
+  m_Layer: 0
+  m_Name: ChatContextProvider
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2062333790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2062333789}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5e58122d82ea8c4e9e0138eb0e6421d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChatContextProvider
+  _saveId: dev-save
+  _day: 1
+  _timeOfDay: 1
+  _relationshipStage: 0
+  _activeQuests: []
+  _villageProgress: []
+--- !u!4 &2062333791
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2062333789}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2102512214
 GameObject:
   m_ObjectHideFlags: 0
@@ -3113,5 +3113,5 @@ SceneRoots:
   - {fileID: 988893549}
   - {fileID: 421418916}
   - {fileID: 240990639}
-  - {fileID: 275338835}
   - {fileID: 216289837}
+  - {fileID: 2062333791}
