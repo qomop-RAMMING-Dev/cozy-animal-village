@@ -2515,6 +2515,7 @@ GameObject:
   - component: {fileID: 1937579267}
   - component: {fileID: 1937579268}
   - component: {fileID: 1937579269}
+  - component: {fileID: 1937579270}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -2709,6 +2710,19 @@ MonoBehaviour:
   _cursorLockController: {fileID: 1982755470}
   _aiChatSettings: {fileID: 11400000, guid: dce769ce7d676d949b69d83fa765acba, type: 2}
   _chatContextProvider: {fileID: 2062333790}
+--- !u!114 &1937579270
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937579259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2a7e7ef82629d748b424eb9f777e654, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
+  _logChanges: 1
 --- !u!1 &1982755469
 GameObject:
   m_ObjectHideFlags: 0
