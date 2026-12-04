@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// NPC의 상호작용을 담당하는 컴포넌트.
-/// 상호작용 안내 문구와 기준 위치를 제공하고, 상호작용 시 NPC의 인사말을 출력함.
+/// 상호작용 안내 문구와 기준 위치를 제공하고, 상호작용 시 플레이어의 대화를 시작함.
 /// </summary>
 [RequireComponent(typeof(NPC))]
 [DisallowMultipleComponent]
