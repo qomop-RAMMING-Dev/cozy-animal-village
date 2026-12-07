@@ -3,41 +3,50 @@ using UnityEngine;
 
 /// <summary>
 /// AI 대화 요청에 들어갈 게임 상태(세이브, 날짜, 시간대, 호감도, 퀘스트)를 모아 ChatRequest를 만드는 컴포넌트.
-/// 임시 구현: 시간(6단계), 저장(7단계), 퀘스트(9단계), 호감도(10단계) 시스템이 아직 없어서 Inspector 값을 사용함.
+/// 날짜와 시간대는 TimeManager에서 읽음.
+/// 임시 구현: 저장, 퀘스트, 호감도 시스템이 아직 없어서 Inspector 값을 사용함.
 /// 각 시스템이 생기면 해당 필드를 실제 시스템 참조로 교체함.
 /// </summary>
 [DisallowMultipleComponent]
 public class ChatContextProvider : MonoBehaviour
 {
+    [Tooltip("AI 대화에 넣을 날짜와 시간대를 제공함.")]
+    [SerializeField] private TimeManager _timeManager;
+
     [Header("임시 값 (해당 시스템 구현 후 교체)")]
-    [Tooltip("서버 대화 기록의 세이브 구분 키. 7단계 SaveManager의 세이브 ID로 교체 예정.")]
+    [Tooltip("서버 대화 기록의 세이브 구분 키. SaveManager의 세이브 ID로 교체 예정.")]
     [SerializeField] private string _saveId = "dev-save";
 
-    [Tooltip("게임 날짜 (1일차부터). 6단계 TimeManager로 교체 예정.")]
-    [SerializeField, Min(1)] private int _day = 1;
-
-    [Tooltip("6단계 TimeManager로 교체 예정.")]
-    [SerializeField] private TimeOfDay _timeOfDay = TimeOfDay.Day;
-
-    [Tooltip("10단계 AffinitySystem으로 교체 예정. 모든 NPC에 같은 값을 씀.")]
+    [Tooltip("AffinitySystem으로 교체 예정. 모든 NPC에 같은 값을 씀.")]
     [SerializeField] private RelationshipStage _relationshipStage = RelationshipStage.Stranger;
 
-    [Tooltip("진행 중인 퀘스트 문장. 9단계 QuestManager로 교체 예정.")]
+    [Tooltip("진행 중인 퀘스트 문장. QuestManager로 교체 예정.")]
     [SerializeField] private string[] _activeQuests = System.Array.Empty<string>();
 
-    [Tooltip("마을 발전 상황 문장. 9단계 QuestManager로 교체 예정.")]
+    [Tooltip("마을 발전 상황 문장. QuestManager로 교체 예정.")]
     [SerializeField] private string[] _villageProgress = System.Array.Empty<string>();
 
+    private void Awake()
+    {
+        if (_timeManager == null)
+            Debug.LogError($"[{nameof(ChatContextProvider)}] TimeManager가 할당되지 않았습니다.", this);
+    }
+
     /// <summary>
-    /// 현재 게임 상태와 NPC 설정으로 대화 요청을 만듦. 숨은 이야기는 현재 단계에서 열린 것만 넣음.
+    /// 현재 게임 상태와 NPC 설정으로 대화 요청을 만듦. 
+    /// 숨은 이야기는 현재 단계에서 열린 것만 넣음.
     /// </summary>
     public ChatRequest CreateRequest(NPCData npc, string playerMessage)
     {
-        var world = new ChatWorldState(_day, _timeOfDay, _activeQuests, _villageProgress);
+        var world = new ChatWorldState(
+            _timeManager.Day, _timeManager.CurrentTimeOfDay, 
+            _activeQuests, _villageProgress);
         var relationship = new ChatRelationship(_relationshipStage);
-        var npcContext = new ChatNpcContext(npc.Persona, GetUnlockedStories(npc, _relationshipStage));
+        var npcContext = new ChatNpcContext(npc.Persona, 
+            GetUnlockedStories(npc, _relationshipStage));
 
-        return new ChatRequest(_saveId, npc.NpcId, playerMessage, world, relationship, npcContext);
+        return new ChatRequest(_saveId, npc.NpcId, playerMessage, 
+            world, relationship, npcContext);
     }
 
     private static List<string> GetUnlockedStories(NPCData npc, RelationshipStage stage)

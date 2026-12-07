@@ -2705,6 +2705,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1374432833}
   - component: {fileID: 1374432832}
+  - component: {fileID: 1374432834}
   m_Layer: 0
   m_Name: TimeManager
   m_TagString: Untagged
@@ -2740,6 +2741,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1374432834
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374432831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0ac740198c6f8c4794ff66fba02d1bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueTimePause
+  _dialogueController: {fileID: 1937579269}
+  _timeManager: {fileID: 1374432832}
 --- !u!1 &1459467759
 GameObject:
   m_ObjectHideFlags: 0
@@ -3831,9 +3846,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5e58122d82ea8c4e9e0138eb0e6421d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChatContextProvider
+  _timeManager: {fileID: 1374432832}
   _saveId: dev-save
-  _day: 1
-  _timeOfDay: 1
   _relationshipStage: 0
   _activeQuests: []
   _villageProgress: []
