@@ -11,8 +11,14 @@ public class PlayerInputReader : MonoBehaviour, GameInput.IGameplayActions
     /// <summary> 상호작용 키(F)를 눌렀을 때 호출됨. </summary>
     public event Action InteractPressed;
 
+    /// <summary> 상호작용 키(F)에서 손을 뗐을 때 호출됨. 홀드 취소에 사용함. </summary>
+    public event Action InteractReleased;
+
     /// <summary> 도구 휠 키(Tab)를 눌렀을 때 호출됨. </summary>
     public event Action ToolWheelPressed;
+
+    /// <summary> 도구 휠 키(Tab)에서 손을 뗐을 때 호출됨. 선택 확정에 사용함. </summary>
+    public event Action ToolWheelReleased;
 
     public Vector2 MoveInput { get; private set; }
     public bool IsSprintHeld { get; private set; }
@@ -69,14 +75,21 @@ public class PlayerInputReader : MonoBehaviour, GameInput.IGameplayActions
 
     public void OnInteract(InputAction.CallbackContext context)
     {
+        // Button 타입(Interaction 없음)은 누를 때 performed, 뗄 때 canceled가 호출됨.
         if (context.performed)
             InteractPressed?.Invoke();
+        else if (context.canceled)
+            InteractReleased?.Invoke();
     }
 
     public void OnToolWheel(InputAction.CallbackContext context)
     {
+        // Button 타입(Interaction 없음)은 누를 때 performed.
+        // 뗄 때 canceled가 호출됨.
         if (context.performed)
             ToolWheelPressed?.Invoke();
+        else if (context.canceled)
+            ToolWheelReleased?.Invoke();
     }
 
     public void OnPoint(InputAction.CallbackContext context)

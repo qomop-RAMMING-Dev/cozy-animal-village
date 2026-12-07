@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// NPC의 상호작용을 담당하는 컴포넌트.
-/// 상호작용 안내 문구와 기준 위치를 제공하고, 상호작용 시 NPC의 인사말을 출력함.
+/// 상호작용 안내 문구와 기준 위치를 제공하고, 상호작용 시 플레이어의 대화를 시작함.
 /// </summary>
 [RequireComponent(typeof(NPC))]
 [DisallowMultipleComponent]
@@ -22,6 +22,9 @@ public class NPCInteractable : MonoBehaviour, IInteractable
     public Vector3 InteractionPosition =>
         _interactionPoint != null ? _interactionPoint.position : transform.position;
 
+    // 대화는 누르는 즉시 시작함.
+    public float HoldDuration => 0f;
+
     private void Awake()
     {
         _npc = GetComponent<NPC>();
@@ -39,7 +42,11 @@ public class NPCInteractable : MonoBehaviour, IInteractable
     }
 
     // 대화 중에는 PlayerDialogueController가 PlayerInteractor를 비활성화하므로 별도의 제한이 필요 없음.
-    public bool CanInteract(PlayerInteractor interactor) => true;
+    public bool CanInteract(PlayerInteractor interactor, out string blockedReason)
+    {
+        blockedReason = null;
+        return true;
+    }
 
     public void Interact(PlayerInteractor interactor)
     {
