@@ -2908,6 +2908,7 @@ GameObject:
   - component: {fileID: 1937579269}
   - component: {fileID: 1937579270}
   - component: {fileID: 1937579271}
+  - component: {fileID: 1937579272}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -3130,6 +3131,20 @@ MonoBehaviour:
   _availableTools:
   - {fileID: 11400000, guid: 8f88c5e7ad3c00b4cad10ba1e6dd7014, type: 2}
   - {fileID: 11400000, guid: 827d38c4da24038428af4f88d20d641e, type: 2}
+--- !u!114 &1937579272
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937579259}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 271a1da7e1041c34c849ef500c2a94f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToolWheelController
+  _cursorLockController: {fileID: 1982755470}
+  _deadZoneRadius: 60
 --- !u!1 &1982755469
 GameObject:
   m_ObjectHideFlags: 0
