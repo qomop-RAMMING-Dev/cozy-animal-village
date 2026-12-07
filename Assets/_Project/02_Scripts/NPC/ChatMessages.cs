@@ -41,17 +41,28 @@ public sealed class ChatWorldState
     public ChatWorldState(
         int day,
         TimeOfDay timeOfDay,
+        int hour,
+        int minute,
         IReadOnlyList<string> activeQuests,
         IReadOnlyList<string> villageProgress)
     {
         Day = day;
         TimeOfDay = timeOfDay;
+        Hour = hour;
+        Minute = minute;
         ActiveQuests = activeQuests;
         VillageProgress = villageProgress;
     }
 
     [JsonProperty("day")] public int Day { get; }
     [JsonProperty("timeOfDay")] public TimeOfDay TimeOfDay { get; }
+
+    /// <summary> 시계 기준 시 (0~23). </summary>
+    [JsonProperty("hour")] public int Hour { get; }
+
+    /// <summary> 시계 기준 분 (0~59). </summary>
+    [JsonProperty("minute")] public int Minute { get; }
+
     [JsonProperty("activeQuests")] public IReadOnlyList<string> ActiveQuests { get; }
     [JsonProperty("villageProgress")] public IReadOnlyList<string> VillageProgress { get; }
 }

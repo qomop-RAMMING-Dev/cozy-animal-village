@@ -3,14 +3,14 @@ using UnityEngine;
 
 /// <summary>
 /// AI 대화 요청에 들어갈 게임 상태(세이브, 날짜, 시간대, 호감도, 퀘스트)를 모아 ChatRequest를 만드는 컴포넌트.
-/// 날짜와 시간대는 TimeManager에서 읽음.
+/// 날짜, 시간대, 시각은 TimeManager에서 읽음.
 /// 임시 구현: 저장, 퀘스트, 호감도 시스템이 아직 없어서 Inspector 값을 사용함.
 /// 각 시스템이 생기면 해당 필드를 실제 시스템 참조로 교체함.
 /// </summary>
 [DisallowMultipleComponent]
 public class ChatContextProvider : MonoBehaviour
 {
-    [Tooltip("AI 대화에 넣을 날짜와 시간대를 제공함.")]
+    [Tooltip("AI 대화에 넣을 날짜, 시간대, 시각을 제공함.")]
     [SerializeField] private TimeManager _timeManager;
 
     [Header("임시 값 (해당 시스템 구현 후 교체)")]
@@ -39,7 +39,8 @@ public class ChatContextProvider : MonoBehaviour
     public ChatRequest CreateRequest(NPCData npc, string playerMessage)
     {
         var world = new ChatWorldState(
-            _timeManager.Day, _timeManager.CurrentTimeOfDay, 
+            _timeManager.Day, _timeManager.CurrentTimeOfDay,
+            _timeManager.Hour, _timeManager.Minute,
             _activeQuests, _villageProgress);
         var relationship = new ChatRelationship(_relationshipStage);
         var npcContext = new ChatNpcContext(npc.Persona, 
