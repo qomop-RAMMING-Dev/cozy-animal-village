@@ -124,6 +124,18 @@ public class ResourceNode : MonoBehaviour, IInteractable
         SetDepleted(false);
     }
 
+    /// <summary>
+    /// 채집된 상태로 만듦.
+    /// 불러오기 전용이며 아이템은 지급하지 않음.
+    /// </summary>
+    public void RestoreDepleted()
+    {
+        // 비활성 오브젝트라 Awake가 아직 실행되지 않았거나, 참조 누락으로 초기화에 실패한 경우
+        if (IsDepleted || _collider == null) return;
+
+        SetDepleted(true);
+    }
+
     private void SetDepleted(bool depleted)
     {
         IsDepleted = depleted;

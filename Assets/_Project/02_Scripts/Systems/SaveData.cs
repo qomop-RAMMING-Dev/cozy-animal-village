@@ -1,0 +1,38 @@
+using System.Collections.Generic;
+using Newtonsoft.Json;
+
+/// <summary>
+/// 세이브 파일(save.json) 1개에 들어가는 게임 상태.
+/// 퀘스트, 호감도, 솔방울은 해당 시스템을 만드는 단계에서 필드를 추가함.
+/// 옛 파일에 없는 필드는 기본값으로 읽히므로, 필드를 추가해도 기존 세이브를 읽을 수 있음.
+/// </summary>
+public sealed class SaveData
+{
+    /// <summary> 서버 대화 기록과 이 세이브를 묶는 키. </summary>
+    [JsonProperty("saveId")] public string SaveId { get; set; }
+
+    [JsonProperty("day")] public int Day { get; set; }
+
+    /// <summary> 하루 시작 시각부터 지난 게임 분. 잠에서 깬 시각. </summary>
+    [JsonProperty("elapsedMinutes")] public int ElapsedMinutes { get; set; }
+
+    [JsonProperty("items")] public List<SavedItem> Items { get; set; } = new List<SavedItem>();
+
+    /// <summary> 채집되어 재생성을 기다리는 자원의 순번(ResourceRespawner 기준). </summary>
+    [JsonProperty("depletedResources")] public List<int> DepletedResources { get; set; } = new List<int>();
+}
+
+/// <summary>
+/// 인벤토리 항목 1개. ItemData 에셋 대신 itemId 문자열로 저장함.
+/// </summary>
+public sealed class SavedItem
+{
+    public SavedItem(string itemId, int count)
+    {
+        ItemId = itemId;
+        Count = count;
+    }
+
+    [JsonProperty("itemId")] public string ItemId { get; }
+    [JsonProperty("count")] public int Count { get; }
+}

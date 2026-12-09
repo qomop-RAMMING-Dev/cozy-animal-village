@@ -53,7 +53,7 @@ public class TimeManager : MonoBehaviour
     /// <summary> 시계 기준 시 (0~23). </summary>
     public int Hour => _settings.ToClockMinutes(_elapsedMinutes) / MINUTES_PER_HOUR;
 
-    /// <summary> 시게 기준 분 (0~59) </summary>
+    /// <summary> 시계 기준 분 (0~59) </summary>
     public int Minute => _settings.ToClockMinutes(_elapsedMinutes) % MINUTES_PER_HOUR;
 
     public TimeOfDay CurrentTimeOfDay => _settings.GetTimeOfDay(_elapsedMinutes);
@@ -136,6 +136,25 @@ public class TimeManager : MonoBehaviour
 
         // 상태를 모두 바꾼 뒤 이벤트를 보내야, 구독한 쪽에서 새 날짜와 시각을 읽을 수 있음.
         DayStarted?.Invoke(_day);
+        NotifyTimeChanged();
+    }
+
+    /// <summary>
+    /// 저장된 날짜와 시각으로 시계를 맞춤. 불러오기 전용.
+    /// 새로운 날이 시작된 것이 아니므로 DayStarted는 보내지 않음.
+    /// (자원 재생성과 저장이 다시 일어나지 않게 함.)
+    /// </summary>
+    /// <param name="elapsedMinutes"> 하루 시작부터 지난 분. </param>
+    public void Restore(int day, int elapsedMinutes)
+    {
+        if (!enabled) return;
+
+        _day = Mathf.Max(START_DAY, day);
+        _elapsedMinutes = Mathf.Clamp(elapsedMinutes, 0, _settings.DayLengthMinutes - 1);
+        _secondsAccumulator = 0f;
+        _isDayEndReached = false;
+
+        // 시계 UI와 조명이 불러온 시각으로 바로 갱신되도록 알림.
         NotifyTimeChanged();
     }
 
