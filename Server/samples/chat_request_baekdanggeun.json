@@ -5,6 +5,8 @@
   "world": {
     "day": 3,
     "timeOfDay": "evening",
+	"hour": 18,
+	"minute": 30,
     "activeQuests": ["다리 복구 ② 석재: 돌 15개 모으기"],
     "villageProgress": ["다리 복구에 쓸 목재 20개를 모았음"]
   },

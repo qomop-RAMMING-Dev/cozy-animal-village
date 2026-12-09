@@ -92,9 +92,10 @@ class PromptBuilder:
 
     @staticmethod
     def _format_world(world: WorldState, history: list[ConversationTurn]) -> str:
+        clock = PromptBuilder._format_clock(world.time_of_day, world.hour, world.minute)
         lines = [
             "[지금 상황]",
-            f"- 오늘: {world.day}일차 {TIME_OF_DAY_KO[world.time_of_day]}",
+            f"- 지금: {world.day}일차 {clock}",
             f"- {PromptBuilder._format_last_talk(world.day, history)}",
         ]
         if world.active_quests:
@@ -102,6 +103,17 @@ class PromptBuilder:
         if world.village_progress:
             lines.append(f"- 마을 발전: {', '.join(world.village_progress)}")
         return "\n".join(lines)
+    
+    @staticmethod
+    def _format_clock(time_of_day: TimeOfDay, hour: int, minute: int) -> str:
+        """시간대 이름 + 12시간제 시각으로 표현함. 예: 밤 8시 30분, 아침 6시 (0분이면 분 생략)."""
+        
+        # 0시는 0이 아니라 12시로 읽으므로, 나머지가 0이면 12로 바꿈.
+        hour_12 = hour % 12 or 12
+        clock = f"{TIME_OF_DAY_KO[time_of_day]} {hour_12}시"
+        if minute:
+            clock += f" {minute}분"
+        return clock
 
     @staticmethod
     def _format_last_talk(today: int, history: list[ConversationTurn]) -> str:
