@@ -5,7 +5,7 @@ using UnityEngine;
 /// <summary>
 /// 잠자기 규칙과 수면 메뉴의 열림 상태를 관리하는 컴포넌트.
 /// 기상 시각 목록을 만들고, 선택한 기상 시각에 맞춰 TimeManager에 시간 건너뛰기 또는 다음 날 시작을 요청함.
-/// 하루 종료 시각(02:00)이 되면 플레이어를 침대 옆으로 옮기고 다음 날 아침에 깨움.
+/// 어떤 잠이든 깨어나면 플레이어를 침대 옆으로 옮기고 WokeUp을 알림 (SaveManager가 저장함).
 /// 화면 표시는 SleepMenuView가 이벤트를 받아 담당함.
 /// </summary>
 [DisallowMultipleComponent]
@@ -37,6 +37,12 @@ public class SleepController : MonoBehaviour
 
     /// <summary> 수면 메뉴가 닫혔을 때 호출됨. 잠든 경우 시간 변경이 이 이벤트보다 먼저 처리됨. </summary>
     public event Action MenuClosed;
+
+    /// <summary>
+    /// 잠에서 깬 뒤 호출됨 (낮잠, 다음 날, 02:00 자동 잠듦 오두).
+    /// 시간 변경, 침대 옆 이동, 메뉴 닫기가 모두 끝난 뒤 호출되므로 이 시점의 상태를 저장하면 됨.
+    /// </summary>
+    public event Action WokeUp;
 
     public bool IsMenuOpen { get; private set; }
 
@@ -138,7 +144,7 @@ public class SleepController : MonoBehaviour
         else
             _timeManager.SkipForward(wakeElapsed - _timeManager.ElapsedMinutes);
 
-        CloseMenu();
+        FinishSleep();
         return true;
     }
 
@@ -166,7 +172,7 @@ public class SleepController : MonoBehaviour
             _timeManager.StartNextDay(nextDayElapsed);
         }
 
-        CloseMenu();
+        FinishSleep();
     }
 
     /// <summary>
@@ -201,14 +207,29 @@ public class SleepController : MonoBehaviour
     {
         // 메뉴와 대화 중에는 시계가 멈춰 있어 이 경우가 생기지 않음.
         // 나중에 대화 중에도 시간이 흐르게 바꾸면(DialogueTimePause 제거) 여기서 대화를 먼저 끝내야 함.
-        CloseMenu();
-
-        MovePlayerToWakePoint();
         _timeManager.StartNextDay(0);
+        FinishSleep();
     }
 
+    /// <summary>
+    /// 모든 잠의 마무리. 침대 옆에서 일어나고, 메뉴를 닫은 뒤 기상을 알림.
+    /// </summary>
+    private void FinishSleep()
+    {
+        MovePlayerToWakePoint();
+        CloseMenu();
+        WokeUp?.Invoke();
+    }
+
+    /// <summary>
+    /// 플레이어를 침대 옆 기상 위치로 옮김.
+    /// 잠에서 깰 때와, 세이브를 불러왔을 때 SaveManager가 호출함.
+    /// </summary>
     private void MovePlayerToWakePoint()
     {
+        // Awake에서 참조 누락으로 꺼진 경우 _playerCharacterController가 없음.
+        if (!enabled) return;
+
         // CharacterController가 켜져 있으면 다음 이동 계산에서 이전 위치로 덮어쓰므로, 잠깐 끄고 옮김.
         _playerCharacterController.enabled = false;
 
