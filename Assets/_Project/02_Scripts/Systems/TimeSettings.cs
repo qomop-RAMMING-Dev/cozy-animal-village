@@ -12,7 +12,7 @@ public class TimeSettings : ScriptableObject
     private const int MINUTES_PER_CLOCK_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR;
 
     [Header("Day")]
-    [Tooltip("하루가 시작되는 시각 (시). 잠에서 걔는 기본 시각이기도 함.")]
+    [Tooltip("하루가 시작되는 시각 (시). 잠에서 깨는 기본 시각이기도 함.")]
     [SerializeField, Range(0, 23)] private int _dayStartHour = 6;
 
     [Tooltip("하루가 끝나는 시각 (시). 시작 시각보다 작으면 다음 날 새벽으로 봄. 이 시각이 되면 자동으로 잠듦.")]
@@ -26,6 +26,25 @@ public class TimeSettings : ScriptableObject
     [SerializeField, Range(0, 23)] private int _dayTimeStartHour = 10;
     [SerializeField, Range(0, 23)] private int _eveningStartHour = 17;
     [SerializeField, Range(0, 23)] private int _nightStartHour = 20;
+
+    [Header("Sleep")]
+    [Tooltip("수면 메뉴의 다음날 탭에서 고를 수 있는 가장 늦은 기상 시각 (시). 하루를 통째로 건너뛰지 않도록 제한함.")]
+    [SerializeField, Range(0, 23)] private int _latestNextDayWakeHour = 12;
+
+    [Tooltip("'푹 자기'로 잠드는 시간 (시간)")]
+    [SerializeField, Min(1)] private int _fullSleepHours = 8;
+
+    /// <summary> 하루가 시작되는 시각 (시). 다음날 기상 슬롯의 첫 시각이기도 함. </summary>
+    public int DayStartHour => _dayStartHour;
+
+    /// <summary> 하루가 끝나는 시각 (시). 오늘 기상 슬롯은 이 시각 1시간 전까지임. </summary>
+    public int DayEndHour => _dayEndHour;
+
+    /// <summary> 다음날 탭에서 고를 수 있는 가장 늦은 기상 시각 (시). </summary>
+    public int LatestNextDayWakeHour => _latestNextDayWakeHour;
+
+    /// <summary> '푹 자기'로 건너뛰는 시간 (게임 분). </summary>
+    public int FullSleepMinutes => _fullSleepHours * MINUTES_PER_HOUR;
 
     /// <summary> 하루의 길이 (게임 분). 기본값 06:00~02:00이면 1200분. </summary>
     public int DayLengthMinutes
@@ -87,5 +106,9 @@ public class TimeSettings : ScriptableObject
         {
             Debug.LogWarning($"[{nameof(TimeSettings)}] 시간대 시작 시각이 하루 안에서 아침 < 낮 < 저녁 < 밤 순서가 아닙니다.", this);
         }
+
+        // 다음날 최대 기상 시각이 하루 종료 이후(예: 03시)면 하루 범위를 벗어나 StartNextDay에서 잘림.
+        if (ToElapsedMinutes(_latestNextDayWakeHour) >= DayLengthMinutes)
+            Debug.LogWarning($"[{nameof(TimeSettings)}] 다음날 최대 기상 시각이 하루 범위(시작~종료) 밖에 있습니다.", this);
     }
 }

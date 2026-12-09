@@ -114,7 +114,8 @@ public class ResourceNode : MonoBehaviour, IInteractable
     }
 
     /// <summary>
-    /// 채집된 자원을 다시 나타나게 함. 시간 시스템이 하루가 시작될 때 호출함.
+    /// 채집된 자원을 다시 나타나게 함.
+    /// ResourceRespawner가 새로운 날이 시작될 때 호출함.
     /// </summary>
     public void Respawn()
     {
