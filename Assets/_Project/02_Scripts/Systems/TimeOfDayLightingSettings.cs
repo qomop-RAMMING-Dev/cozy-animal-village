@@ -2,10 +2,10 @@ using UnityEngine;
 
 /// <summary>
 /// 시계 시각에 따른 조명 값 (해 색/밝기/고도, 환경광, 하늘 노출).
-/// 모든 값은 시계 시각을 0~1로 나타낸 t로 읽음 (0 = 00:00, 0,5 = 12:00, 1 = 24:00)
+/// 모든 값은 시계 시각을 0~1로 나타낸 t로 읽음 (0 = 00:00, 0.5 = 12:00, 1 = 24:00)
 /// 시간대 경계(10시, 17시 등)는 TimeSettings와 같은 위치에 키를 두어 맞춤.
 /// </summary>
-[CreateAssetMenu(fileName = "TimeOfDayLightingSettings", menuName = "CozyAnimalVillage/System/Time Of Day Lighting Settings")]
+[CreateAssetMenu(fileName = "TimeOfDayLightingSettings", menuName = "CozyAnimalVillage/Systems/Time Of Day Lighting Settings")]
 public class TimeOfDayLightingSettings : ScriptableObject
 {
     [Header("Sun")]
