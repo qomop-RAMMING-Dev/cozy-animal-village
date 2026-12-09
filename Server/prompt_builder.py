@@ -112,7 +112,7 @@ class PromptBuilder:
         hour_12 = hour % 12 or 12
         clock = f"{TIME_OF_DAY_KO[time_of_day]} {hour_12}시"
         if minute:
-            clock += f"{minute}분"
+            clock += f" {minute}분"
         return clock
 
     @staticmethod
