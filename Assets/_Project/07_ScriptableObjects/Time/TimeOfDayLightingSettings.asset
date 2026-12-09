@@ -50,52 +50,52 @@ MonoBehaviour:
       value: 0.25
       inSlope: 0
       outSlope: 0
-      tangentMode: 34
+      tangentMode: 136
       weightedMode: 0
-      inWeight: 0
+      inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.23
       value: 0.25
-      inSlope: 6.874999
-      outSlope: 6.874999
-      tangentMode: 34
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.27
       value: 0.8
-      inSlope: 7.7445645
-      outSlope: 7.7445645
-      tangentMode: 34
+      inSlope: 3.518519
+      outSlope: 3.518519
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.5
       value: 1.2
-      inSlope: 0.12882447
-      outSlope: 0.12882447
-      tangentMode: 34
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.77
       value: 0.8
-      inSlope: -4.669313
-      outSlope: -4.669313
-      tangentMode: 34
+      inSlope: -2.794118
+      outSlope: -2.794118
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.84
       value: 0.25
-      inSlope: -3.928572
-      outSlope: -3.928572
-      tangentMode: 34
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
@@ -104,10 +104,10 @@ MonoBehaviour:
       value: 0.25
       inSlope: 0
       outSlope: 0
-      tangentMode: 34
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
-      outWeight: 0
+      outWeight: 0.33333334
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
@@ -117,66 +117,66 @@ MonoBehaviour:
     - serializedVersion: 3
       time: 0
       value: 35
-      inSlope: -21.73913
-      outSlope: -21.73913
-      tangentMode: 34
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 136
       weightedMode: 0
-      inWeight: 0
+      inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.23
       value: 30
-      inSlope: -285.86954
-      outSlope: -285.86954
-      tangentMode: 34
+      inSlope: -74.074066
+      outSlope: -74.074066
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.27
       value: 8
-      inSlope: -161.95648
-      outSlope: -161.95648
-      tangentMode: 34
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.5
       value: 60
-      inSlope: 16.747177
-      outSlope: 16.747177
-      tangentMode: 34
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.77
       value: 8
-      inSlope: 60.846565
-      outSlope: 60.846565
-      tangentMode: 34
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 0.84
       value: 30
-      inSlope: 172.76787
-      outSlope: 172.76787
-      tangentMode: 34
+      inSlope: 86.95652
+      outSlope: 86.95652
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
       outWeight: 0.33333334
     - serializedVersion: 3
       time: 1
       value: 35
-      inSlope: 31.249994
-      outSlope: 31.249994
-      tangentMode: 34
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 136
       weightedMode: 0
       inWeight: 0.33333334
-      outWeight: 0
+      outWeight: 0.33333334
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
