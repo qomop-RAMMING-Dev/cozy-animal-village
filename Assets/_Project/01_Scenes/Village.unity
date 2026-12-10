@@ -4254,6 +4254,7 @@ MonoBehaviour:
   _knownItems:
   - {fileID: 11400000, guid: 5210d7cf7d74ea644879d89a4e58713e, type: 2}
   - {fileID: 11400000, guid: 7f6c4f7abfe52674f9e17304c1afa660, type: 2}
+  - {fileID: 11400000, guid: ecbcf944b3de01b4d81431ed20a25e00, type: 2}
 --- !u!1 &1459467759
 GameObject:
   m_ObjectHideFlags: 0
