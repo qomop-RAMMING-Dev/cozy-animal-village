@@ -4155,6 +4155,7 @@ GameObject:
   - component: {fileID: 1374432834}
   - component: {fileID: 1374432835}
   - component: {fileID: 1374432836}
+  - component: {fileID: 1374432837}
   m_Layer: 0
   m_Name: TimeManager
   m_TagString: Untagged
@@ -4234,6 +4235,25 @@ MonoBehaviour:
   _cursorLockController: {fileID: 1982755470}
   _playerInputReader: {fileID: 1937579265}
   _wakePoint: {fileID: 832480947}
+--- !u!114 &1374432837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1374432831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37b4ca110bc8200468e2dd1f8ce47c18, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveManager
+  _timeManager: {fileID: 1374432832}
+  _sleepController: {fileID: 1374432836}
+  _playerInventory: {fileID: 1937579270}
+  _resourceRespawner: {fileID: 1374432835}
+  _knownItems:
+  - {fileID: 11400000, guid: 5210d7cf7d74ea644879d89a4e58713e, type: 2}
+  - {fileID: 11400000, guid: 7f6c4f7abfe52674f9e17304c1afa660, type: 2}
 --- !u!1 &1459467759
 GameObject:
   m_ObjectHideFlags: 0
@@ -6239,7 +6259,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChatContextProvider
   _timeManager: {fileID: 1374432832}
-  _saveId: dev-save
+  _saveManager: {fileID: 1374432837}
   _relationshipStage: 0
   _activeQuests: []
   _villageProgress: []

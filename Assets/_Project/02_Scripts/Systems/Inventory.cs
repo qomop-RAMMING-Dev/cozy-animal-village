@@ -13,6 +13,9 @@ public class Inventory
     /// <summary> 아이템 개수가 바뀌었을 때 (아이템, 변경 후 개수)를 전달함. </summary>
     public event Action<ItemData, int> ItemCountChanged;
 
+    /// <summary> 보유 중인 아이템과 개수. 0개인 항목은 없음. 저장할 때 사용함. </summary>
+    public IReadOnlyDictionary<ItemData, int> Counts => _counts;
+
     /// <summary> 보유 개수를 반환함. 없으면 0 </summary>
     public int GetCount(ItemData item)
     {
