@@ -20,6 +20,12 @@ public sealed class SaveData
 
     /// <summary> 채집되어 재생성을 기다리는 자원의 순번(ResourceRespawner 기준). </summary>
     [JsonProperty("depletedResources")] public List<int> DepletedResources { get; set; } = new List<int>();
+
+    /// <summary> 완료한 퀘스트의 ID (QuestData.QuestId). </summary>
+    [JsonProperty("completedQuestIds")] public List<string> CompletedQuestIds { get; set; } = new List<string>();
+
+    /// <summary> 열어 본 이삿짐 상자의 ID (MovingBox.BoxId). </summary>
+    [JsonProperty("openedBoxIds")] public List<string> OpenedBoxIds { get; set; } = new List<string>();
 }
 
 /// <summary>

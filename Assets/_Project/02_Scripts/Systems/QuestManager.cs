@@ -35,6 +35,9 @@ public class QuestManager : MonoBehaviour
     /// <summary> 진행 중인 퀘스트. 모두 완료했으면 null. </summary>
     public QuestData ActiveQuest => _activeIndex < _quests.Length ? _quests[_activeIndex] : null;
 
+    /// <summary> 진행 순서대로 놓인 전체 퀘스트 목록 (읽기 전용). </summary>
+    public IReadOnlyList<QuestData> Quests => _quests;
+
     private Inventory Inventory => _playerInventory.Inventory;
 
     private void Awake()

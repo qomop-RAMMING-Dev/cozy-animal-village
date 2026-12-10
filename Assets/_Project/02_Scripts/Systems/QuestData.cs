@@ -7,6 +7,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "QuestData", menuName = "CozyAnimalVillage/Quests/Quest Data")]
 public class QuestData : ScriptableObject
 {
+    // 서버(Server/schemas.py MAX_LIST_ITEM_LENGTH)가 대화 요청의 퀘스트 문장에 허용하는 최대 길이.
+    private const int MAX_CHAT_TEXT_LENGTH = 100;
+
     [Header("Identity")]
     [Tooltip("저장 데이터에서 퀘스트를 구분하는 고유 ID (예: t1_welcome). 한 번 정하면 바꾸지 않음.")]
     [SerializeField] private string _questId;
@@ -51,6 +54,24 @@ public class QuestData : ScriptableObject
     public int RewardAffinity => _rewardAffinity;
     public string VillageProgressText => _villageProgressText;
 
+    /// <summary>
+    /// AI 대화에 넣을 진행 중인 일 문장 ("제목: 설명").
+    /// 둘 중 하나만 있으면 그것만, 둘 다 비어 있으면 빈 문자열을 반환함.
+    /// </summary>
+    public string ChatText
+    {
+        get
+        {
+            bool hasTitle = !string.IsNullOrWhiteSpace(_title);
+            bool hasDescription = !string.IsNullOrWhiteSpace(_description);
+
+            if (hasTitle && hasDescription)
+                return $"{_title}: {_description}";
+            if (hasTitle) return _title;
+            return hasDescription ? _description : string.Empty;
+        }
+    }
+
     private void OnValidate()
     {
         // Id는 저장 데이터의 키이므로 자동으로 채우지 않고, 비어 있으면 경고만 함.
@@ -60,5 +81,13 @@ public class QuestData : ScriptableObject
         // 목표 아이템이 없으면 QuestManager가 진행도를 셀 수 없어 퀘스트가 끝나지 않음.
         if (_objectiveType == QuestObjectiveType.DeliverItem && _targetItem == null)
             Debug.LogWarning($"[{nameof(QuestData)}] '{name}'은(는) DeliverItem인데 Target Item이 없습니다.", this);
+
+        // 서버는 100자를 넘는 문장이 하나라도 있으면 대화 요청 전체를 거부함.
+        int chatLength = ChatText.Length;
+        if (chatLength > MAX_CHAT_TEXT_LENGTH)
+            Debug.LogWarning($"[{nameof(QuestData)}] '{name}'의 '제목: 설명'이 {MAX_CHAT_TEXT_LENGTH}자를 넘습니다 ({chatLength}자). AI 대화가 실패합니다.", this);
+
+        if (_villageProgressText != null && _villageProgressText.Length > MAX_CHAT_TEXT_LENGTH)
+            Debug.LogWarning($"[{nameof(QuestData)}] '{name}'의 Village Progress Text가 {MAX_CHAT_TEXT_LENGTH}자를 넘습니다. AI 대화가 실패합니다.", this);
     }
 }
