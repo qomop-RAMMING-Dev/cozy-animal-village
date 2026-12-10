@@ -2516,6 +2516,59 @@ MonoBehaviour:
   _confirmButton: {fileID: 1021105074}
   _fullSleepButton: {fileID: 1779675447}
   _cancelButton: {fileID: 783979316}
+--- !u!1 &976250505
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 976250507}
+  - component: {fileID: 976250506}
+  m_Layer: 0
+  m_Name: QuestManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &976250506
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976250505}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2e30cc0f2e1ea646805120ef15d6002, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::QuestManager
+  _quests:
+  - {fileID: 11400000, guid: f4768ae86f93b204cb6e7901a6956cdf, type: 2}
+  - {fileID: 11400000, guid: 6e908e05dcc907744b298ed3b92e9941, type: 2}
+  - {fileID: 11400000, guid: fec09529c738aad4db72d8eb004470db, type: 2}
+  - {fileID: 11400000, guid: 6b44f544f70b83e4f84bc5390ea90bf6, type: 2}
+  - {fileID: 11400000, guid: a2fea37f5de636f47bcdbb94fa7dc164, type: 2}
+  - {fileID: 11400000, guid: 5717080cf1755c245bffa2fd772772a0, type: 2}
+  _playerInventory: {fileID: 1937579270}
+  _pineconeItem: {fileID: 11400000, guid: ecbcf944b3de01b4d81431ed20a25e00, type: 2}
+--- !u!4 &976250507
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976250505}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &988893545
 GameObject:
   m_ObjectHideFlags: 0
@@ -6657,3 +6710,4 @@ SceneRoots:
   - {fileID: 1374432833}
   - {fileID: 860823783}
   - {fileID: 1027386344}
+  - {fileID: 976250507}
