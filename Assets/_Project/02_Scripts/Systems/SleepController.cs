@@ -225,7 +225,7 @@ public class SleepController : MonoBehaviour
     /// 플레이어를 침대 옆 기상 위치로 옮김.
     /// 잠에서 깰 때와, 세이브를 불러왔을 때 SaveManager가 호출함.
     /// </summary>
-    private void MovePlayerToWakePoint()
+    public void MovePlayerToWakePoint()
     {
         // Awake에서 참조 누락으로 꺼진 경우 _playerCharacterController가 없음.
         if (!enabled) return;

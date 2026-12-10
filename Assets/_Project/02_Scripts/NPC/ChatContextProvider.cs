@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// AI 대화 요청에 들어갈 게임 상태(세이브, 날짜, 시간대, 호감도, 퀘스트)를 모아 ChatRequest를 만드는 컴포넌트.
 /// 날짜, 시간대, 시각은 TimeManager에서 읽음.
-/// 임시 구현: 저장, 퀘스트, 호감도 시스템이 아직 없어서 Inspector 값을 사용함.
+/// 임시 구현: 퀘스트, 호감도 시스템이 아직 없어서 Inspector 값을 사용함.
 /// 각 시스템이 생기면 해당 필드를 실제 시스템 참조로 교체함.
 /// </summary>
 [DisallowMultipleComponent]
@@ -13,10 +13,10 @@ public class ChatContextProvider : MonoBehaviour
     [Tooltip("AI 대화에 넣을 날짜, 시간대, 시각을 제공함.")]
     [SerializeField] private TimeManager _timeManager;
 
-    [Header("임시 값 (해당 시스템 구현 후 교체)")]
-    [Tooltip("서버 대화 기록의 세이브 구분 키. SaveManager의 세이브 ID로 교체 예정.")]
-    [SerializeField] private string _saveId = "dev-save";
+    [Tooltip("서버 대화 기록의 세이브 구분 키(SaveId)를 제공함.")]
+    [SerializeField] private SaveManager _saveManager;
 
+    [Header("임시 값 (해당 시스템 구현 후 교체)")]
     [Tooltip("AffinitySystem으로 교체 예정. 모든 NPC에 같은 값을 씀.")]
     [SerializeField] private RelationshipStage _relationshipStage = RelationshipStage.Stranger;
 
@@ -28,8 +28,8 @@ public class ChatContextProvider : MonoBehaviour
 
     private void Awake()
     {
-        if (_timeManager == null)
-            Debug.LogError($"[{nameof(ChatContextProvider)}] TimeManager가 할당되지 않았습니다.", this);
+        if (_timeManager == null || _saveManager == null)
+            Debug.LogError($"[{nameof(ChatContextProvider)}] 필요한 참조가 할당되지 않았습니다.", this);
     }
 
     /// <summary>
@@ -46,7 +46,7 @@ public class ChatContextProvider : MonoBehaviour
         var npcContext = new ChatNpcContext(npc.Persona, 
             GetUnlockedStories(npc, _relationshipStage));
 
-        return new ChatRequest(_saveId, npc.NpcId, playerMessage, 
+        return new ChatRequest(_saveManager.SaveId, npc.NpcId, playerMessage,
             world, relationship, npcContext);
     }
 

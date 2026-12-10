@@ -89,7 +89,6 @@ public class SaveManager : MonoBehaviour
 
                 if (saved.ItemId != null && _itemsById.TryGetValue(saved.ItemId, out ItemData item))
                     _playerInventory.Inventory.Add(item, saved.Count);
-
                 else
                     Debug.LogWarning($"[{nameof(SaveManager)}] 알 수 없는 아이템이라 건너뜁니다: '{saved.ItemId}'", this);
             }
