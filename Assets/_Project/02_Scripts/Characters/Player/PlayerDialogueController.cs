@@ -87,8 +87,9 @@ public class PlayerDialogueController : MonoBehaviour
 
     /// <summary>
     /// 지정한 NPC와 대화를 시작함. 이미 대화 중이거나 대상이 유효하지 않으면 false를 반환함.
+    /// openingLine이 있으면 인사말 대신 첫 대사로 보여줌 (예: 퀘스트 완료 대사).
     /// </summary>
-    public bool StartDialogue(NPC npc)
+    public bool StartDialogue(NPC npc, string openingLine = null)
     {
         if (!enabled || IsInDialogue) return false;
 
@@ -104,7 +105,8 @@ public class PlayerDialogueController : MonoBehaviour
         _cursorLockController.UnlockCursor();
 
         DialogueStarted?.Invoke(npc.Data);
-        NpcLineChanged?.Invoke(GetRandomGreeting(npc.Data));
+        NpcLineChanged?.Invoke(string.IsNullOrWhiteSpace(openingLine)
+            ? GetRandomGreeting(npc.Data) : openingLine);
         SetState(DialogueState.WaitingForInput);
 
         return true;
