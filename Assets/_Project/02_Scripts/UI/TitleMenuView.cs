@@ -1,0 +1,139 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// <summary>
+/// 타이틀 화면의 이어하기, 처음부터, 종료 버튼을 처리하는 UI 컴포넌트.
+/// 세이브 파일이 없으면 이어하기를 막고, 처음부터는 세이브가 있을 대만 확인 창을 띄움.
+/// 씬 사이에 값을 넘기지 않으며, 게임 씬의 SaveManager가 세이브 파일 유무로 이어하기와 새 게임을 구분함.
+/// </summary>
+public class TitleMenuView : MonoBehaviour
+{
+    [Tooltip("이어하기 또는 처음부터를 고르면 불러올 게임씬 이름. Build Settings에 등록되어 있어야 함.")]
+    [SerializeField] private string _gameSceneName = "Village";
+
+    [Header("Main Buttons")]
+    [SerializeField] private Button _continueButton;
+    [SerializeField] private Button _newGameButton;
+    [SerializeField] private Button _quitButton;
+
+    [Header("New Game Confirm")]
+    [Tooltip("처음부터를 눌렀을 때 세이브 삭제를 확인하는 창. 이 컴포넌트가 붙은 오브젝트의 자식이어야 함.")]
+    [SerializeField] private GameObject _confirmPanel;
+    [SerializeField] private Button _confirmYesButton;
+    [SerializeField] private Button _confirmNoButton;
+
+    // 씬을 불러오는 동안 버튼이 다시 눌려 중복으로 불러오지 않게 함.
+    private bool _isLoading;
+
+    private void Awake()
+    {
+        if (_continueButton == null || _newGameButton == null || _quitButton == null
+            || _confirmPanel == null || _confirmYesButton == null || _confirmNoButton == null)
+        {
+            Debug.LogError($"[{nameof(TitleMenuView)}] 필요한 참조가 할당되지 않았습니다.", this);
+            enabled = false;
+            return;
+        }
+
+        // 패널이 자기 자신이면, 숨기는 순간 OnDisable이 호출되어 버튼 구독이 끊어짐.
+        if (_confirmPanel == gameObject)
+        {
+            Debug.LogError($"[{nameof(TitleMenuView)}] Confirm Panel은 자식 오브젝트여야 합니다.", this);
+            enabled = false;
+            return;
+        }
+
+        // 씬 이름 오타나 Build Settings 누락을 버튼을 누르기 전에 알림.
+        if (!Application.CanStreamedLevelBeLoaded(_gameSceneName))
+            Debug.LogError($"[{nameof(TitleMenuView)}] '{_gameSceneName}' 씬을 불러올 수 없습니다. Build Settings를 확인하세요.", this);
+
+        _confirmPanel.SetActive(false);
+    }
+
+    private void OnEnable()
+    {
+        _continueButton.onClick.AddListener(HandleContinueClicked);
+        _newGameButton.onClick.AddListener(HandleNewGameClicked);
+        _quitButton.onClick.AddListener(HandleQuitClicked);
+        _confirmYesButton.onClick.AddListener(HandleConfirmYesClicked);
+        _confirmNoButton.onClick.AddListener(HandleConfirmNoClicked);
+
+        _continueButton.interactable = SaveFile.Exists;
+    }
+
+    private void OnDisable()
+    {
+        // 파괴 순서에 따라 버튼이 먼저 사라졌을 수 있음.
+        if (_continueButton != null)
+            _continueButton.onClick.RemoveListener(HandleContinueClicked);
+        if (_newGameButton != null)
+            _newGameButton.onClick.RemoveListener(HandleNewGameClicked);
+        if (_quitButton != null)
+            _quitButton.onClick.RemoveListener(HandleQuitClicked);
+        if (_confirmYesButton != null)
+            _confirmYesButton.onClick.RemoveListener(HandleConfirmYesClicked);
+        if (_confirmNoButton != null)
+            _confirmNoButton.onClick.RemoveListener(HandleConfirmNoClicked);
+    }
+
+    private void HandleContinueClicked()
+    {
+        LoadGameScene();
+    }
+
+    private void HandleNewGameClicked()
+    {
+        // 지울 세이브가 없으면 확인할 필요 없이 바로 시작함.
+        if (SaveFile.Exists)
+            SetConfirmVisible(true);
+        else
+            LoadGameScene();
+    }
+
+    private void HandleConfirmYesClicked()
+    {
+        // 지우지 못한 채 시작하면 게임 씬이 이전 세이브를 불러오므로 진행하지 않음.
+        if (!SaveFile.TryDelete())
+        {
+            SetConfirmVisible(false);
+            return;
+        }
+
+        LoadGameScene();
+    }
+
+    private void HandleConfirmNoClicked()
+    {
+        SetConfirmVisible(false);
+
+
+    }
+
+    private void HandleQuitClicked()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
+        Application.Quit();
+#endif
+    }
+
+    private void SetConfirmVisible(bool visible)
+    {
+        // 숨겨진 버튼이 선택된 채로 남지 않게 함.
+        if (EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(null);
+
+        _confirmPanel.SetActive(visible);
+    }
+
+    private void LoadGameScene()
+    {
+        if (_isLoading) return;
+
+        _isLoading = true;
+        SceneManager.LoadScene(_gameSceneName);
+    }
+}
