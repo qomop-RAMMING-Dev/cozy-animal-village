@@ -47,6 +47,9 @@ public class PlayerDialogueController : MonoBehaviour
     /// <summary> 대화 진행 상태가 바뀌었을 때 호출됨. </summary>
     public event Action<DialogueState> StateChanged;
 
+    /// <summary> NPC의 감정이 정해졌을 때 호출됨. 평온이면 표시할 감정이 없다는 뜻. </summary>
+    public event Action<NpcEmotion> EmotionChanged;
+
     /// <summary> 대화가 종료되었을 때 호출됨. </summary>
     public event Action DialogueEnded;
 
@@ -55,6 +58,9 @@ public class PlayerDialogueController : MonoBehaviour
 
     /// <summary> 대화 중인 NPC의 설정 데이터. 대화 중이 아니면 null. </summary>
     public NPCData CurrentNpcData => _currentNpc != null ? _currentNpc.Data : null;
+
+    /// <summary> 대화 중인 NPC의 Transform. 대화 중이 아니면 null. </summary>
+    public Transform CurrentNpcTransform => _currentNpc != null ? _currentNpc.transform : null;
 
     private void Awake()
     {
@@ -132,13 +138,15 @@ public class PlayerDialogueController : MonoBehaviour
     }
 
     /// <summary>
-    /// AI 응답이 아닌 NPC 대사를 보여줌 (예: 선물 반응).
+    /// AI 응답이 아닌 NPC 대사를 감정과 함께 보여줌 (예: 선물 반응).
     /// 입력 대기 상태가 아니면 무시함.
     /// </summary>
-    public void ShowNpcLine(string line)
+    public void ShowNpcLine(string line, NpcEmotion emotion)
     {
-        if (_state == DialogueState.WaitingForInput)
-            NpcLineChanged?.Invoke(line);
+        if (_state != DialogueState.WaitingForInput) return;
+        
+        NpcLineChanged?.Invoke(line);
+        EmotionChanged?.Invoke(emotion);
     }
 
     /// <summary>
@@ -195,6 +203,8 @@ public class PlayerDialogueController : MonoBehaviour
         CancellationToken token = _replyCancellation.Token;
 
         string reply;
+        NpcEmotion emotion = NpcEmotion.Calm; // 실패 시 대체 대사에는 감정이 없음.
+
         try
         {
             ChatRequest request = _chatContextProvider.CreateRequest(npcData, playerMessage);
@@ -202,8 +212,8 @@ public class PlayerDialogueController : MonoBehaviour
 
             if (result.IsSuccess)
             {
-                // 감정(result.Emotion)은 캐릭터 연출이 생기면 이벤트로 전달할 예정.
                 reply = result.Dialogue;
+                emotion = result.Emotion;
             }
             else
             {
@@ -223,7 +233,7 @@ public class PlayerDialogueController : MonoBehaviour
             reply = GetFallbackLine(npcData);
         }
 
-        ReceiveNpcReply(reply);
+        ReceiveNpcReply(reply, emotion);
     }
 
     private void CancelPendingReply()
@@ -238,7 +248,7 @@ public class PlayerDialogueController : MonoBehaviour
     /// <summary>
     /// NPC의 응답을 받아 표시하고 다시 입력 대기 상태로 전환함.
     /// </summary>
-    private void ReceiveNpcReply(string reply)
+    private void ReceiveNpcReply(string reply, NpcEmotion emotion = NpcEmotion.Calm)
     {
         // 응답을 기다리는 동안 대화가 종료되었으면 늦게 도착한 응답은 버림.
         if (_state != DialogueState.WaitingForResponse) return;
@@ -251,6 +261,8 @@ public class PlayerDialogueController : MonoBehaviour
         }
 
         NpcLineChanged?.Invoke(reply);
+        EmotionChanged?.Invoke(emotion);
+
         SetState(DialogueState.WaitingForInput);
     }
 
