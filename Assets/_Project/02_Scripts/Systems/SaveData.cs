@@ -26,6 +26,12 @@ public sealed class SaveData
 
     /// <summary> 열어 본 이삿짐 상자의 ID (MovingBox.BoxId). </summary>
     [JsonProperty("openedBoxIds")] public List<string> OpenedBoxIds { get; set; } = new List<string>();
+
+    /// <summary> 백당근 호감도 (0~100). </summary>
+    [JsonProperty("affinity")] public int Affinity { get; set; }
+
+    /// <summary> 마지막으로 첫 대화 호감도를 받은 날. 0이면 아직 없음. </summary>
+    [JsonProperty("lastTalkDay")] public int LastTalkDay { get; set; }
 }
 
 /// <summary>

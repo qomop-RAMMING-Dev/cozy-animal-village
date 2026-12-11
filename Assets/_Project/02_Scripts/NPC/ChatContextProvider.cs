@@ -4,8 +4,6 @@ using UnityEngine;
 /// <summary>
 /// AI 대화 요청에 들어갈 게임 상태(세이브, 날짜, 시간대, 호감도, 퀘스트)를 모아 ChatRequest를 만드는 컴포넌트.
 /// 날짜, 시간대, 시각은 TimeManager에서 읽음.
-/// 임시 구현: 호감도 시스템이 아직 없어서 Inspector 값을 사용함.
-/// 각 시스템이 생기면 해당 필드를 실제 시스템 참조로 교체함.
 /// </summary>
 [DisallowMultipleComponent]
 public class ChatContextProvider : MonoBehaviour
@@ -19,14 +17,13 @@ public class ChatContextProvider : MonoBehaviour
     [Tooltip("진행 중인 퀘스트와 마을 발전 상황을 제공함.")]
     [SerializeField] private QuestManager _questManager;
 
-    [Header("임시 값 (해당 시스템 구현 후 교체)")]
-    [Tooltip("AffinitySystem으로 교체 예정. 모든 NPC에 같은 값을 씀.")]
-    [SerializeField] private RelationshipStage _relationshipStage = RelationshipStage.Stranger;
+    [Tooltip("NPC와의 관계 단계를 제공함.")]
+    [SerializeField] private AffinitySystem _affinitySystem;
 
     private void Awake()
     {
         if (_timeManager == null || _saveManager == null
-            || _questManager == null)
+            || _questManager == null || _affinitySystem == null)
             Debug.LogError($"[{nameof(ChatContextProvider)}] 필요한 참조가 할당되지 않았습니다.", this);
     }
 
@@ -43,9 +40,12 @@ public class ChatContextProvider : MonoBehaviour
             _timeManager.Minute,
             GetActiveQuests(),
             GetVillageProgress());
-        var relationship = new ChatRelationship(_relationshipStage);
+
+        RelationshipStage stage = _affinitySystem.GetStage(npc);
+
+        var relationship = new ChatRelationship(stage);
         var npcContext = new ChatNpcContext(npc.Persona, 
-            GetUnlockedStories(npc, _relationshipStage));
+            GetUnlockedStories(npc, stage));
 
         return new ChatRequest(_saveManager.SaveId, npc.NpcId, playerMessage,
             world, relationship, npcContext);
