@@ -75,7 +75,7 @@ public class GiftController : MonoBehaviour
         if (string.IsNullOrWhiteSpace(line))
             line = PlayerDialogueController.GetRandomLine(npc.GetGiftLines(grade));
 
-        _dialogueController.ShowNpcLine(line);
+        _dialogueController.ShowNpcLine(line, NpcEmotion.Joy);
         return true;
     }
 }
