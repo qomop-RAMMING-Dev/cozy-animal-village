@@ -27,3 +27,14 @@ MonoBehaviour:
     _text: "\uC544\uBE60(\uB9C8\uC744 \uC774\uC7A5)\uCC98\uB7FC \uB9C8\uC744\uC744 \uC798 \uC774\uB04C \uC218 \uC788\uC744\uC9C0 \uAC71\uC815\uD558\uACE0 \uC788\uC74C"
   - _requiredStage: 2
     _text: "\uC5B8\uC820\uAC00 \uD50C\uB808\uC774\uC5B4\uCC98\uB7FC \uB9C8\uC744 \uBC16 \uBC14\uAE65\uC138\uC0C1\uC5D0 \uAC00 \uBCF4\uACE0 \uC2F6\uC5B4 \uD568"
+  _likedGifts:
+  - {fileID: 11400000, guid: 9fe62e9f02930a44ebe4834118afd2ae, type: 2}
+  _normalGifts:
+  - {fileID: 11400000, guid: 7f6c4f7abfe52674f9e17304c1afa660, type: 2}
+  - {fileID: 11400000, guid: 5210d7cf7d74ea644879d89a4e58713e, type: 2}
+  _likedGiftLines:
+  - "\uB2F9\uADFC\uC774\uB2E4! \uC774\uAC70 \uC9C4\uC9DC \uB098 \uC8FC\uB294 \uAC70\uC57C? \uACE0\uB9C8\uC6CC!"
+  - "\uC6B0\uC640, \uB0B4\uAC00 \uC81C\uC77C \uC88B\uC544\uD558\uB294 \uAC70\uC796\uC544! \uB108 \uCD5C\uACE0\uC57C!"
+  _normalGiftLines:
+  - "\uC5B4, \uB098 \uC8FC\uB294 \uAC70\uC57C? \uACE0\uB9C8\uC6CC! \uC798 \uC4F8\uAC8C!"
+  - "\uC624, \uC774\uAC70 \uC5B4\uB514\uC11C \uCC3E\uC558\uC5B4? \uACE0\uB9C8\uC6CC!"

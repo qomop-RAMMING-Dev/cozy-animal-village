@@ -16,7 +16,7 @@ MonoBehaviour:
   _title: 
   _description: 
   _objectiveType: 2
-  _targetItem: {fileID: 0}
+  _targetItem: {fileID: 11400000, guid: 9fe62e9f02930a44ebe4834118afd2ae, type: 2}
   _targetAmount: 1
   _completeLine: 
   _rewardPinecones: 30

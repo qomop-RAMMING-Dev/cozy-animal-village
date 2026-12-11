@@ -3,7 +3,6 @@ using Newtonsoft.Json;
 
 /// <summary>
 /// 세이브 파일(save.json) 1개에 들어가는 게임 상태.
-/// 호감도는 해당 시스템을 만드는 단계에서 필드를 추가함.
 /// 옛 파일에 없는 필드는 기본값으로 읽히므로, 필드를 추가해도 기존 세이브를 읽을 수 있음.
 /// </summary>
 public sealed class SaveData
@@ -26,6 +25,15 @@ public sealed class SaveData
 
     /// <summary> 열어 본 이삿짐 상자의 ID (MovingBox.BoxId). </summary>
     [JsonProperty("openedBoxIds")] public List<string> OpenedBoxIds { get; set; } = new List<string>();
+
+    /// <summary> 백당근 호감도 (0~100). </summary>
+    [JsonProperty("affinity")] public int Affinity { get; set; }
+
+    /// <summary> 마지막으로 첫 대화 호감도를 받은 날. 0이면 아직 없음. </summary>
+    [JsonProperty("lastTalkDay")] public int LastTalkDay { get; set; }
+
+    /// <summary> 마지막으로 선물한 날. 0이면 아직 없음. </summary>
+    [JsonProperty("lastGiftDay")] public int LastGiftDay { get; set; }
 }
 
 /// <summary>

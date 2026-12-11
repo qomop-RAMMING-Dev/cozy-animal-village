@@ -23,7 +23,7 @@ public class QuestData : ScriptableObject
     [Header("Objective")]
     [SerializeField] private QuestObjectiveType _objectiveType;
 
-    [Tooltip("DeliverItem일 때만 사용. 모아야 하는 아이템.")]
+    [Tooltip("DeliverItem과 Gift에서 사용. 모아서 건네거나 선물할 아이템.")]
     [SerializeField] private ItemData _targetItem;
 
     [Tooltip("DeliverItem일 때만 사용. 모아야 하는 개수.")]
@@ -79,8 +79,9 @@ public class QuestData : ScriptableObject
             Debug.LogWarning($"[{nameof(QuestData)}] '{name}'의 Quest Id가 비어 있습니다.", this);
 
         // 목표 아이템이 없으면 QuestManager가 진행도를 셀 수 없어 퀘스트가 끝나지 않음.
-        if (_objectiveType == QuestObjectiveType.DeliverItem && _targetItem == null)
-            Debug.LogWarning($"[{nameof(QuestData)}] '{name}'은(는) DeliverItem인데 Target Item이 없습니다.", this);
+        if ((_objectiveType == QuestObjectiveType.DeliverItem 
+            || _objectiveType == QuestObjectiveType.Gift) && _targetItem == null)
+            Debug.LogWarning($"[{nameof(QuestData)}] '{name}'은(는) {_objectiveType}인데 Target Item이 없습니다.", this);
 
         // 서버는 100자를 넘는 문장이 하나라도 있으면 대화 요청 전체를 거부함.
         int chatLength = ChatText.Length;

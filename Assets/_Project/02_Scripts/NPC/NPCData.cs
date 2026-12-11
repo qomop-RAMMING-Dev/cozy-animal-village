@@ -36,6 +36,17 @@ public class NPCData : ScriptableObject
     [Tooltip("호감도 단계에 따라 털어놓을 수 있는 숨은 이야기.")]
     [SerializeField] private NpcStory[] _stories = System.Array.Empty<NpcStory>();
 
+    [Header("Gift")]
+    [Tooltip("좋아하는 선물. 여기와 보통 선물에 모두 없는 아이템은 줄 수 없음.")]
+    [SerializeField] private ItemData[] _likedGifts = System.Array.Empty<ItemData>();
+    [SerializeField] private ItemData[] _normalGifts = System.Array.Empty<ItemData>();
+
+    [Tooltip("좋아하는 선물을 받았을 때의 대사.")]
+    [SerializeField] private string[] _likedGiftLines = System.Array.Empty<string>();
+
+    [Tooltip("보통 선물을 받았을 때의 대사.")]
+    [SerializeField] private string[] _normalGiftLines = System.Array.Empty<string>();
+
     public string NpcId => _npcId;
     public string DisplayName => _displayName;
     public string Species => _species;
@@ -54,6 +65,20 @@ public class NPCData : ScriptableObject
 
     /// <summary> 단계별 숨은 이야기 목록. </summary>
     public IReadOnlyList<NpcStory> Stories => _stories;
+
+    /// <summary> 이 NPC가 아이템을 선물로 얼마나 좋아하는지. 목록에 없으면 None. </summary>
+    public GiftGrade GetGiftGrade(ItemData item)
+    {
+        if (System.Array.IndexOf(_likedGifts, item) >= 0)
+            return GiftGrade.Liked;
+        if (System.Array.IndexOf(_normalGifts, item) >= 0)
+            return GiftGrade.Normal;
+        return GiftGrade.None;
+    }
+
+    /// <summary> 선물 등급에 맞는 반응 대사 목록. </summary>
+    public IReadOnlyList<string> GetGiftLines(GiftGrade grade) =>
+        grade == GiftGrade.Liked ? _likedGiftLines : _normalGiftLines;
 
     private void OnValidate()
     {
