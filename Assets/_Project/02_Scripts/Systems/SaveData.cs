@@ -3,7 +3,7 @@ using Newtonsoft.Json;
 
 /// <summary>
 /// 세이브 파일(save.json) 1개에 들어가는 게임 상태.
-/// 퀘스트, 호감도, 솔방울은 해당 시스템을 만드는 단계에서 필드를 추가함.
+/// 호감도는 해당 시스템을 만드는 단계에서 필드를 추가함.
 /// 옛 파일에 없는 필드는 기본값으로 읽히므로, 필드를 추가해도 기존 세이브를 읽을 수 있음.
 /// </summary>
 public sealed class SaveData
@@ -20,6 +20,12 @@ public sealed class SaveData
 
     /// <summary> 채집되어 재생성을 기다리는 자원의 순번(ResourceRespawner 기준). </summary>
     [JsonProperty("depletedResources")] public List<int> DepletedResources { get; set; } = new List<int>();
+
+    /// <summary> 완료한 퀘스트의 ID (QuestData.QuestId). </summary>
+    [JsonProperty("completedQuestIds")] public List<string> CompletedQuestIds { get; set; } = new List<string>();
+
+    /// <summary> 열어 본 이삿짐 상자의 ID (MovingBox.BoxId). </summary>
+    [JsonProperty("openedBoxIds")] public List<string> OpenedBoxIds { get; set; } = new List<string>();
 }
 
 /// <summary>

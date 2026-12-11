@@ -14,11 +14,16 @@ public class SaveManager : MonoBehaviour
     [SerializeField] private SleepController _sleepController;
     [SerializeField] private PlayerInventory _playerInventory;
     [SerializeField] private ResourceRespawner _resourceRespawner;
+    [SerializeField] private QuestManager _questManager;
 
     [Tooltip("세이브의 itemId로 ItemData를 찾기 위한 목록. 플레이어가 얻을 수 있는 아이템을 모두 넣어야 함.")]
     [SerializeField] private ItemData[] _knownItems;
 
+    [Tooltip("저장할 이삿짐 상자(MovingBox)들의 부모. 이 오브젝트 아래(자식, 비활성 포함)의 상자를 모두 저장함.")]
+    [SerializeField] private Transform _movingBoxesRoot;
+
     private readonly Dictionary<string, ItemData> _itemsById = new Dictionary<string, ItemData>();
+    private readonly Dictionary<string, MovingBox> _boxesById = new Dictionary<string, MovingBox>();
 
     // Awake에서 읽고 Start에서 적용할 데이터. 새 게임이면 null.
     private SaveData _loadedData;
@@ -29,7 +34,8 @@ public class SaveManager : MonoBehaviour
     private void Awake()
     {
         if (_timeManager == null || _sleepController == null
-            || _playerInventory == null || _resourceRespawner == null)
+            || _playerInventory == null || _resourceRespawner == null
+            || _questManager == null || _movingBoxesRoot == null)
         {
             Debug.LogError($"[{nameof(SaveManager)}] 필요한 참조가 할당되지 않았습니다.", this);
             enabled = false;
@@ -37,6 +43,7 @@ public class SaveManager : MonoBehaviour
         }
 
         BuildItemLookup();
+        BuildBoxLookup();
 
         // 파일은 Awake에서 읽어 SaveId를 먼저 정함.
         // 다른 컴포넌트가 Start 이전에 SaveId를 읽어도 비어 있지 않게 하기 위함.
@@ -97,6 +104,22 @@ public class SaveManager : MonoBehaviour
         if (data.DepletedResources != null)
             _resourceRespawner.RestoreDepleted(data.DepletedResources);
 
+        // Restore는 null을 빈 목록으로 처리하므로 옛 세이브도 그대로 넘김.
+        _questManager.Restore(data.CompletedQuestIds);
+
+        // 상자는 퀘스트보다 먼저 복원해도 됨.
+        // 꺼져 있는 상자는 열림 상태만 기억했다가 QuestActivator가 켤 때 반영함.
+        if (data.OpenedBoxIds != null)
+        {
+            foreach (string boxId in data.OpenedBoxIds)
+            {
+                if (boxId != null && _boxesById.TryGetValue(boxId, out MovingBox box))
+                    box.RestoreOpened();
+                else
+                    Debug.LogWarning($"[{nameof(SaveManager)}] 알 수 없는 상자라 건너뜁니다: '{boxId}'", this);
+            }
+        }
+
         _sleepController.MovePlayerToWakePoint();
     }
 
@@ -108,6 +131,7 @@ public class SaveManager : MonoBehaviour
             Day = _timeManager.Day,
             ElapsedMinutes = _timeManager.ElapsedMinutes,
             DepletedResources = _resourceRespawner.GetDepletedIndices(),
+            CompletedQuestIds = _questManager.GetCompletedQuestIds(),
         };
 
         foreach (KeyValuePair<ItemData, int> pair in _playerInventory.Inventory.Counts)
@@ -117,6 +141,13 @@ public class SaveManager : MonoBehaviour
                 Debug.LogWarning($"[{nameof(SaveManager)}] '{pair.Key.name}'이(가) Known Items에 없어 불러올 때 사라집니다.", this);
 
             data.Items.Add(new SavedItem(pair.Key.ItemId, pair.Value));
+        }
+
+        foreach (MovingBox box in _boxesById.Values)
+        {
+            // 게임 도중 상자 오브젝트가 파괴되었을 수 있음.
+            if (box != null && box.IsOpened)
+                data.OpenedBoxIds.Add(box.BoxId);
         }
 
         if (SaveFile.TrySave(data))
@@ -139,6 +170,23 @@ public class SaveManager : MonoBehaviour
 
             if (!_itemsById.TryAdd(item.ItemId, item))
                 Debug.LogWarning($"[{nameof(SaveManager)}] Item Id가 중복됩니다: '{item.ItemId}'", item);
+        }
+    }
+
+    private void BuildBoxLookup()
+    {
+        // 상자는 게임 중에 새로 생기지 않으므로 시작할 때 1번만 모아 둠.
+        // QuestActivator가 꺼 둔 상자도 빠지지 않도록 includeInactive를 true로 넘김.
+        foreach (MovingBox box in _movingBoxesRoot.GetComponentsInChildren<MovingBox>(true))
+        {
+            if (string.IsNullOrWhiteSpace(box.BoxId))
+            {
+                Debug.LogWarning($"[{nameof(SaveManager)}] '{box.name}'에 Box Id가 없어 저장되지 않습니다.", box);
+                continue;
+            }
+
+            if (!_boxesById.TryAdd(box.BoxId, box))
+                Debug.LogWarning($"[{nameof(SaveManager)}] Box Id가 중복됩니다: '{box.BoxId}'", box);
         }
     }
 

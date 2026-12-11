@@ -17,6 +17,9 @@ public class NPCInteractable : MonoBehaviour, IInteractable
     private NPC _npc;
     private string _interactionPrompt;
 
+    // 퀘스트를 주는 NPC에만 있음. 없으면 null.
+    private QuestGiver _questGiver;
+
     public string InteractionPrompt => _interactionPrompt;
 
     public Vector3 InteractionPosition =>
@@ -39,6 +42,8 @@ public class NPCInteractable : MonoBehaviour, IInteractable
 
         // 안내 UI가 대상이 바뀔 때마다 읽으므로 문자열을 한 번만 만들어서 재사용함.
         _interactionPrompt = string.Format(PROMPT_FORMAT, _npc.Data.DisplayName);
+
+        TryGetComponent(out _questGiver);
     }
 
     // 대화 중에는 PlayerDialogueController가 PlayerInteractor를 비활성화하므로 별도의 제한이 필요 없음.
@@ -58,6 +63,12 @@ public class NPCInteractable : MonoBehaviour, IInteractable
             return;
         }
 
-        dialogueController.StartDialogue(_npc);
+        // 보고할 퀘스트가 있으면 완료 대사로 대화를 시작함.
+        // 없으면 null이라 평소 인사말을 씀.
+        string openingLine = null;
+        if (_questGiver != null)
+            _questGiver.TryTurnIn(out openingLine);
+
+        dialogueController.StartDialogue(_npc, openingLine);
     }
 }
