@@ -53,6 +53,9 @@ public class PlayerDialogueController : MonoBehaviour
     public DialogueState State => _state;
     public bool IsInDialogue => _state != DialogueState.Idle;
 
+    /// <summary> 대화 중인 NPC의 설정 데이터. 대화 중이 아니면 null. </summary>
+    public NPCData CurrentNpcData => _currentNpc != null ? _currentNpc.Data : null;
+
     private void Awake()
     {
         _playerInputReader = GetComponent<PlayerInputReader>();
@@ -126,6 +129,16 @@ public class PlayerDialogueController : MonoBehaviour
         _ = RequestNpcReplyAsync(message.Trim());
 
         return true;
+    }
+
+    /// <summary>
+    /// AI 응답이 아닌 NPC 대사를 보여줌 (예: 선물 반응).
+    /// 입력 대기 상태가 아니면 무시함.
+    /// </summary>
+    public void ShowNpcLine(string line)
+    {
+        if (_state == DialogueState.WaitingForInput)
+            NpcLineChanged?.Invoke(line);
     }
 
     /// <summary>
@@ -283,7 +296,11 @@ public class PlayerDialogueController : MonoBehaviour
             : GetRandomLine(data.Greetings);
     }
 
-    private static string GetRandomLine(IReadOnlyList<string> lines)
+    /// <summary>
+    /// 목록에서 대사 하나를 무작위로 고름.
+    /// 목록이 비어 있으면 "..."을 반환함.
+    /// </summary>
+    public static string GetRandomLine(IReadOnlyList<string> lines)
     {
         if (lines.Count == 0) return FALLBACK_LINE;
 

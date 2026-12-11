@@ -127,6 +127,9 @@ public class DialogueUI : MonoBehaviour
     private void HandleNpcLineChanged(string line)
     {
         _npcLineText.SetText(line);
+
+        // 선물 버튼을 눌러 잃은 입력창 포커스를 되돌림.
+        _isFocusRequested = true;
     }
 
     private void HandleStateChanged(DialogueState state)

@@ -18,7 +18,24 @@ public class AffinitySettings : ScriptableObject
     [Tooltip("하루 첫 대화에서 오르는 호감도.")]
     [SerializeField, Min(0)] private int _dailyTalkGain = 4;
 
+    [Tooltip("보통 선물에서 오르는 호감도.")]
+    [SerializeField, Min(0)] private int _normalGiftGain = 3;
+
+    [Tooltip("좋아하는 선물에서 오르는 호감도.")]
+    [SerializeField, Min(0)] private int _likedGiftGain = 6;
+
     public int DailyTalkGain => _dailyTalkGain;
+
+    /// <summary> 선물 등급에 따라 오르는 호감도. </summary>
+    public int GetGiftGain(GiftGrade grade)
+    {
+        switch (grade)
+        {
+            case GiftGrade.Liked: return _likedGiftGain;
+            case GiftGrade.Normal: return _normalGiftGain;
+            default: return 0;
+        }
+    }
 
     /// <summary> 호감도 값에 해당하는 관계 단계. </summary>
     public RelationshipStage GetStage(int affinity)

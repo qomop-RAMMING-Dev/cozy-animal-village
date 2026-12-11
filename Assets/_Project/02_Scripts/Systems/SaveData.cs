@@ -31,6 +31,9 @@ public sealed class SaveData
 
     /// <summary> 마지막으로 첫 대화 호감도를 받은 날. 0이면 아직 없음. </summary>
     [JsonProperty("lastTalkDay")] public int LastTalkDay { get; set; }
+
+    /// <summary> 마지막으로 선물한 날. 0이면 아직 없음. </summary>
+    [JsonProperty("lastGiftDay")] public int LastGiftDay { get; set; }
 }
 
 /// <summary>
