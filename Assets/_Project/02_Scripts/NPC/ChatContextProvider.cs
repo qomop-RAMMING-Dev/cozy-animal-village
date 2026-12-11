@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// AI 대화 요청에 들어갈 게임 상태(세이브, 날짜, 시간대, 호감도, 퀘스트)를 모아 ChatRequest를 만드는 컴포넌트.
 /// 날짜, 시간대, 시각은 TimeManager에서 읽음.
-/// 임시 구현: 퀘스트, 호감도 시스템이 아직 없어서 Inspector 값을 사용함.
+/// 임시 구현: 호감도 시스템이 아직 없어서 Inspector 값을 사용함.
 /// 각 시스템이 생기면 해당 필드를 실제 시스템 참조로 교체함.
 /// </summary>
 [DisallowMultipleComponent]

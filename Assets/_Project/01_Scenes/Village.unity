@@ -5827,10 +5827,12 @@ MonoBehaviour:
   _sleepController: {fileID: 1374432836}
   _playerInventory: {fileID: 1937579270}
   _resourceRespawner: {fileID: 1374432835}
+  _questManager: {fileID: 976250506}
   _knownItems:
   - {fileID: 11400000, guid: 5210d7cf7d74ea644879d89a4e58713e, type: 2}
   - {fileID: 11400000, guid: 7f6c4f7abfe52674f9e17304c1afa660, type: 2}
   - {fileID: 11400000, guid: ecbcf944b3de01b4d81431ed20a25e00, type: 2}
+  _movingBoxesRoot: {fileID: 1199923278}
 --- !u!1 &1459467759
 GameObject:
   m_ObjectHideFlags: 0
@@ -8108,9 +8110,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChatContextProvider
   _timeManager: {fileID: 1374432832}
   _saveManager: {fileID: 1374432837}
+  _questManager: {fileID: 976250506}
   _relationshipStage: 0
-  _activeQuests: []
-  _villageProgress: []
 --- !u!4 &2062333791
 Transform:
   m_ObjectHideFlags: 0
