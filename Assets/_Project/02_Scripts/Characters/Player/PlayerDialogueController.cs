@@ -161,6 +161,7 @@ public class PlayerDialogueController : MonoBehaviour
         if (!IsInDialogue) return;
 
         CancelPendingReply();
+        RequestMemorySummary(_currentNpc);
         _currentNpc = null;
         SetState(DialogueState.Idle);
 
@@ -256,6 +257,38 @@ public class PlayerDialogueController : MonoBehaviour
         _replyCancellation.Cancel();
         _replyCancellation.Dispose();
         _replyCancellation = null;
+    }
+
+    /// <summary>
+    /// 끝난 대화를 서버가 장기 기억으로 정리하도록 요청함.
+    /// 결과를 기다리지 않음.
+    /// </summary>
+    private void RequestMemorySummary(NPC npc)
+    {
+        // 되돌리기 전이면 이번 판에서 보낸 대화가 없고, 지난 판의 대화가 기억에 섞일 수 있어 보내지 않음.
+        if (_aiChatClient == null || !_isMemoryRolledBack) return;
+        
+        // 씬이 정리될 때는 NPC나 ChatContextProvider가 먼저 파괴되었을 수 있음.
+        if (npc == null || npc.Data == null || !npc.Data.UsesAiChat || _chatContextProvider == null) return;
+        
+        // 요청은 지금 만들어서 SaveId를 고정함.
+        // 응답을 기다리는 동안 세이브가 바뀌어도 안전함.
+        _ = SendDialogueEndAsync(_chatContextProvider.CreateDialogueEndRequest(npc.Data));
+    }
+
+    private async Awaitable SendDialogueEndAsync(DialogueEndRequest request)
+    {
+        try
+        {
+            // 대화가 끝난 뒤 보내는 요청이라 취소하지 않음.
+            // 실패하면 다음 대화 종료 때 함께 정리됨.
+            await _aiChatClient.EndDialogueAsync(request, CancellationToken.None);
+        }
+        catch (Exception e)
+        {
+            // 결과를 기다리지 않고 보내므로, 예외를 여기서 기록하지 않으면 그대로 사라짐.
+            Debug.LogException(e, this);
+        }
     }
 
     /// <summary>

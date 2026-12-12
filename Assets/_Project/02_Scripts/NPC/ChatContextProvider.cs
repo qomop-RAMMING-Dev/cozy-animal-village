@@ -63,6 +63,14 @@ public class ChatContextProvider : MonoBehaviour
             : null;
     }
 
+    /// <summary>
+    /// 대화 종료 시 서버에 기억 정리를 요청할 때 쓰는 요청을 만듦.
+    /// </summary>
+    public DialogueEndRequest CreateDialogueEndRequest(NPCData npc)
+    {
+        return new DialogueEndRequest(_saveManager.SaveId, npc.NpcId);
+    }
+
     // 서버는 빈 문장이 하나라도 있으면 요청 전체를 거부하므로, 빈 문장은 목록에 넣지 않음.
     private List<string> GetActiveQuests()
     {

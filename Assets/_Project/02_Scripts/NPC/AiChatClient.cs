@@ -43,6 +43,7 @@ public sealed class AiChatClient
     private const string CHAT_PATH = "/chat";
     private const string SAVES_PATH = "/saves/";
     private const string ROLLBACK_PATH = "/rollback";
+    private const string DIALOGUE_END_PATH = "/dialogue/end";
     private const string JSON_CONTENT_TYPE = "application/json; charset=utf-8";
 
     // enum을 서버와 같은 camelCase 문자열로 주고받음. (TimeOfDay.Morning <-> "morning", BestFriend <-> "bestFriend")
@@ -133,6 +134,24 @@ public sealed class AiChatClient
         await SendWebRequestAsync(webRequest, cancellationToken);
 
         return CheckSuccess(webRequest, "대화 기록 삭제");
+    }
+
+    /// <summary>
+    /// 대화가 끝났음을 알려 서버가 아직 정리하지 않은 대화를 장기 기억으로 요약하게 함 (성공하면 true).
+    /// 실패해도 정리되지 않은 대화는 다음 대화 종료 때 함께 요약됨.
+    /// </summary>
+    public async Awaitable<bool> EndDialogueAsync(DialogueEndRequest request, CancellationToken cancellationToken)
+    {
+        if (request == null) throw new ArgumentNullException(nameof(request));
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        string body = JsonConvert.SerializeObject(request, _jsonSettings);
+
+        using var webRequest = CreateJsonPost(_serverUrl + DIALOGUE_END_PATH, body);
+        await SendWebRequestAsync(webRequest, cancellationToken);
+
+        return CheckSuccess(webRequest, "대화 기억 정리");
     }
 
     private string GetSaveUrl(string saveId) => _serverUrl + SAVES_PATH + Uri.EscapeDataString(saveId);

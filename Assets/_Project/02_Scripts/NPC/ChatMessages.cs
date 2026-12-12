@@ -138,3 +138,18 @@ public sealed class RollbackRequest
     [JsonProperty("day")] public int Day { get; }
     [JsonProperty("elapsedMinutes")] public int ElapsedMinutes { get; }
 }
+
+/// <summary>
+/// 대화가 끝났을 때 아직 정리하지 않은 대화를 장기 기억으로 요약하라는 요청 (POST /dialogue/end).
+/// </summary>
+public sealed class DialogueEndRequest
+{
+    public DialogueEndRequest(string saveId, string npcId)
+    {
+        SaveId = saveId;
+        NpcId = npcId;
+    }
+    
+    [JsonProperty("saveId")] public string SaveId { get; }
+    [JsonProperty("npcId")] public string NpcId { get; }
+}
