@@ -20,10 +20,13 @@ public class ChatContextProvider : MonoBehaviour
     [Tooltip("NPC와의 관계 단계를 제공함.")]
     [SerializeField] private AffinitySystem _affinitySystem;
 
+    [Tooltip("퀘스트 완료, 선물 같은 최근 사건을 제공함.")]
+    [SerializeField] private GameEventLog _gameEventLog;
+
     private void Awake()
     {
         if (_timeManager == null || _saveManager == null
-            || _questManager == null || _affinitySystem == null)
+            || _questManager == null || _affinitySystem == null || _gameEventLog == null)
             Debug.LogError($"[{nameof(ChatContextProvider)}] 필요한 참조가 할당되지 않았습니다.", this);
     }
 
@@ -40,7 +43,8 @@ public class ChatContextProvider : MonoBehaviour
             _timeManager.Minute,
             _timeManager.ElapsedMinutes,
             GetActiveQuests(),
-            GetVillageProgress());
+            GetVillageProgress(),
+            _gameEventLog.GetEvents());
 
         RelationshipStage stage = _affinitySystem.GetStage(npc);
 

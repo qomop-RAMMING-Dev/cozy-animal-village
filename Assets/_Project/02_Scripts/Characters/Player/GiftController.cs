@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,6 +16,9 @@ public class GiftController : MonoBehaviour
 
     private PlayerDialogueController _dialogueController;
     private Inventory _inventory;
+
+    /// <summary> 선물을 건넸을 때 호출됨. 받은 NPC와 아이템을 전달함. </summary>
+    public event Action<NPCData, ItemData> Gifted;
 
     /// <summary> 지금 대화 중인 NPC가 선물을 받는 NPC인지 여부. </summary>
     public bool IsGiftTarget => 
@@ -64,6 +68,8 @@ public class GiftController : MonoBehaviour
         if (grade == GiftGrade.None || !_inventory.TryRemove(item, 1)) return false;
 
         _affinitySystem.ReceiveGift(grade);
+
+        Gifted?.Invoke(npc, item);
 
         // 진행 중인 선물 퀘스트의 아이템이면 완료하고, 완료 대사를 우선해서 보여줌.
         string line = null;

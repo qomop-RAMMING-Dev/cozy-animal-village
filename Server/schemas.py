@@ -103,6 +103,8 @@ class WorldState(CamelModel):
     elapsed_minutes: int = Field(ge=0)
     active_quests: list[ShortText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
     village_progress: list[ShortText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
+    # 퀘스트 완료, 선물 같은 최근 사건. Unity 세이브에 들어 있어 이어하기와 함께 되돌아감.
+    recent_events: list[ShortText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
     
     
 class Relationship(CamelModel):

@@ -45,7 +45,8 @@ public sealed class ChatWorldState
         int minute,
         int elapsedMinutes,
         IReadOnlyList<string> activeQuests,
-        IReadOnlyList<string> villageProgress)
+        IReadOnlyList<string> villageProgress,
+        IReadOnlyList<string> recentEvents)
     {
         Day = day;
         TimeOfDay = timeOfDay;
@@ -54,6 +55,7 @@ public sealed class ChatWorldState
         ElapsedMinutes = elapsedMinutes;
         ActiveQuests = activeQuests;
         VillageProgress = villageProgress;
+        RecentEvents = recentEvents;
     }
 
     [JsonProperty("day")] public int Day { get; }
@@ -70,6 +72,9 @@ public sealed class ChatWorldState
     
     [JsonProperty("activeQuests")] public IReadOnlyList<string> ActiveQuests { get; }
     [JsonProperty("villageProgress")] public IReadOnlyList<string> VillageProgress { get; }
+    
+    /// <summary> 퀘스트 완료, 선물 같은 최근 사건 문장. 오래된 것부터 놓임. </summary>
+    [JsonProperty("recentEvents")] public IReadOnlyList<string> RecentEvents { get; }
 }
 
 /// <summary>

@@ -16,6 +16,7 @@ public class SaveManager : MonoBehaviour
     [SerializeField] private ResourceRespawner _resourceRespawner;
     [SerializeField] private QuestManager _questManager;
     [SerializeField] private AffinitySystem _affinitySystem;
+    [SerializeField] private GameEventLog _gameEventLog;
 
     [Tooltip("세이브의 itemId로 ItemData를 찾기 위한 목록. 플레이어가 얻을 수 있는 아이템을 모두 넣어야 함.")]
     [SerializeField] private ItemData[] _knownItems;
@@ -41,7 +42,8 @@ public class SaveManager : MonoBehaviour
     {
         if (_timeManager == null || _sleepController == null
             || _playerInventory == null || _resourceRespawner == null
-            || _questManager == null || _affinitySystem == null || _movingBoxesRoot == null)
+            || _questManager == null || _affinitySystem == null
+            || _movingBoxesRoot == null || _gameEventLog == null)
         {
             Debug.LogError($"[{nameof(SaveManager)}] 필요한 참조가 할당되지 않았습니다.", this);
             enabled = false;
@@ -118,6 +120,7 @@ public class SaveManager : MonoBehaviour
         // Restore는 null을 빈 목록으로 처리하므로 옛 세이브도 그대로 넘김.
         _questManager.Restore(data.CompletedQuestIds);
         _affinitySystem.Restore(data.Affinity, data.LastTalkDay, data.LastGiftDay);
+        _gameEventLog.Restore(data.RecentEvents);
 
         // 상자는 퀘스트보다 먼저 복원해도 됨.
         // 꺼져 있는 상자는 열림 상태만 기억했다가 QuestActivator가 켤 때 반영함.
@@ -158,6 +161,7 @@ public class SaveManager : MonoBehaviour
             Affinity = _affinitySystem.Value,
             LastTalkDay = _affinitySystem.LastTalkDay,
             LastGiftDay = _affinitySystem.LastGiftDay,
+            RecentEvents = _gameEventLog.GetEvents(),
         };
 
         foreach (KeyValuePair<ItemData, int> pair in _playerInventory.Inventory.Counts)

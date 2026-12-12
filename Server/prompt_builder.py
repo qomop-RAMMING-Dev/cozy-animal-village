@@ -144,6 +144,9 @@ class PromptBuilder:
             lines.append(f"- 진행 중인 일: {', '.join(world.active_quests)}")
         if world.village_progress:
             lines.append(f"- 마을 발전: {', '.join(world.village_progress)}")
+        if world.recent_events:
+            lines.append("- 최근 있었던 일:")
+            lines.extend(f"  - {event}" for event in world.recent_events)
         return "\n".join(lines)
     
     @staticmethod
