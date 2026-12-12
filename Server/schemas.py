@@ -175,3 +175,19 @@ class DeleteResponse(CamelModel):
     """지운 대화 턴 수. 로그와 테스트 확인용."""
     
     deleted_turns: int
+
+
+# ====================
+# POST /dialogue/end
+# ====================
+class DialogueEndRequest(CamelModel):
+    """대화를 끝낸 NPC. 아직 정리하지 않은 대화를 장기 기억으로 정리함."""
+    
+    save_id: Identifier
+    npc_id: Identifier
+
+
+class DialogueEndResponse(CamelModel):
+    """이번에 기억으로 정리한 대화 턴 수. 정리할 대화가 없거나 저장하지 않았으면 0."""
+    
+    summarized_turns: int
