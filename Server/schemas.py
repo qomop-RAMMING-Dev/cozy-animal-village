@@ -99,6 +99,8 @@ class WorldState(CamelModel):
     time_of_day: TimeOfDay
     hour: int = Field(ge=0, le=23)  # 시계 기준 시 (0~23)
     minute: int = Field(ge=0, le=59)  # 시계 기준 분 (0~59)
+    # 하루 시작부터 지난 게임 분. 자정을 넘겨도 계속 커지므로 저장 시각과 비교할 때 사용.
+    elapsed_minutes: int = Field(ge=0)
     active_quests: list[ShortText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
     village_progress: list[ShortText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
     

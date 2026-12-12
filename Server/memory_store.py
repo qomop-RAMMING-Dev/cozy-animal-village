@@ -1,8 +1,9 @@
 """
 SQLite 대화 기록 저장소
 
-- 8단계: 대화 턴 저장, 최근 N턴 조회
-- 12단계: 확정, 미확정 삭제, 세이브 삭제를 추가 예정
+- 대화 턴 저장, 최근 N턴 조회
+- 대화가 일어난 게임 시각(day, elapsed_minutes)을 함께 저장함.
+- 이어하기 시 저장 시각 이후의 기록을 지우는 기준으로 씀.
 """
 
 import sqlite3
@@ -16,10 +17,10 @@ CREATE TABLE IF NOT EXISTS conversation_turns (
     save_id         TEXT    NOT NULL,
     npc_id          TEXT    NOT NULL,
     day             INTEGER NOT NULL,
+    elapsed_minutes INTEGER NOT NULL,
     player_message  TEXT    NOT NULL,
     npc_dialogue    TEXT    NOT NULL,
     npc_emotion     TEXT    NOT NULL,
-    confirmed       INTEGER NOT NULL DEFAULT 0,
     created_at      TEXT    NOT NULL
 )
 """
@@ -65,6 +66,7 @@ class MemoryStore:
         save_id: str,
         npc_id: str,
         day: int,
+        elapsed_minutes: int,
         player_message: str,
         npc_dialogue: str,
         npc_emotion_ko: str,
@@ -78,14 +80,16 @@ class MemoryStore:
             conn.execute(
                 """
                 INSERT INTO conversation_turns
-                (save_id, npc_id, day, player_message, npc_dialogue, npc_emotion, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                (save_id, npc_id, day, elapsed_minutes,
+                 player_message, npc_dialogue, npc_emotion, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (save_id, npc_id, day, player_message, npc_dialogue, npc_emotion_ko, created_at),
+                (save_id, npc_id, day, elapsed_minutes,
+                 player_message, npc_dialogue, npc_emotion_ko, created_at),
             )
             
     def get_recent_turns(self, save_id: str, npc_id: str, limit: int) -> list[ConversationTurn]:
-        """최근 limit턴을 오래된 것부터 순서대로 반환함. 확정 여부와 관계없이 가져옴."""
+        """최근 limit턴을 오래된 것부터 순서대로 반환함."""
         conn = self._require_connection()
         rows = conn.execute(
             """

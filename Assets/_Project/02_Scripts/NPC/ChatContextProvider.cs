@@ -34,10 +34,11 @@ public class ChatContextProvider : MonoBehaviour
     public ChatRequest CreateRequest(NPCData npc, string playerMessage)
     {
         var world = new ChatWorldState(
-            _timeManager.Day, 
+            _timeManager.Day,
             _timeManager.CurrentTimeOfDay,
-            _timeManager.Hour, 
+            _timeManager.Hour,
             _timeManager.Minute,
+            _timeManager.ElapsedMinutes,
             GetActiveQuests(),
             GetVillageProgress());
 

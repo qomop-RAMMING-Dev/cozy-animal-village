@@ -94,6 +94,7 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse | JSONRespon
         save_id=body.save_id,
         npc_id=body.npc_id,
         day=body.world.day,
+        elapsed_minutes=body.world.elapsed_minutes,
         player_message=body.message,
         npc_dialogue=reply.dialogue,
         npc_emotion_ko=reply.emotion_ko,

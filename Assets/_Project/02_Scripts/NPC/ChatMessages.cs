@@ -43,6 +43,7 @@ public sealed class ChatWorldState
         TimeOfDay timeOfDay,
         int hour,
         int minute,
+        int elapsedMinutes,
         IReadOnlyList<string> activeQuests,
         IReadOnlyList<string> villageProgress)
     {
@@ -50,6 +51,7 @@ public sealed class ChatWorldState
         TimeOfDay = timeOfDay;
         Hour = hour;
         Minute = minute;
+        ElapsedMinutes = elapsedMinutes;
         ActiveQuests = activeQuests;
         VillageProgress = villageProgress;
     }
@@ -63,6 +65,9 @@ public sealed class ChatWorldState
     /// <summary> 시계 기준 분 (0~59). </summary>
     [JsonProperty("minute")] public int Minute { get; }
 
+    /// <summary> 하루 시작 시각부터 지난 게임 분. 서버가 저장 시각과 비교해 저장하지 않은 대화를 구분함. </summary>
+    [JsonProperty("elapsedMinutes")] public int ElapsedMinutes { get; }
+    
     [JsonProperty("activeQuests")] public IReadOnlyList<string> ActiveQuests { get; }
     [JsonProperty("villageProgress")] public IReadOnlyList<string> VillageProgress { get; }
 }
