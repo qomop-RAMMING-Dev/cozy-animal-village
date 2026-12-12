@@ -118,3 +118,23 @@ public sealed class ChatErrorResponse
     [JsonProperty("error")] public string Error { get; private set; }
     [JsonProperty("retryAfterSec")] public float? RetryAfterSec { get; private set; }
 }
+
+/// <summary>
+/// 이어하기 시 저장하지 않은 대화 기록을 지우는 요청 (POST /saves/{saveId}/rollback).
+/// 서버는 이 시각과 그 이후의 기록을 지움.
+/// </summary>
+public sealed class RollbackRequest
+{
+    public RollbackRequest(string saveId, int day, int elapsedMinutes)
+    {
+        SaveId = saveId;
+        Day = day;
+        ElapsedMinutes = elapsedMinutes;
+    }
+    
+    /// <summary> 요청 주소에 들어가므로 본문에는 넣지 않음. </summary>
+    [JsonIgnore] public string SaveId { get; }
+    
+    [JsonProperty("day")] public int Day { get; }
+    [JsonProperty("elapsedMinutes")] public int ElapsedMinutes { get; }
+}

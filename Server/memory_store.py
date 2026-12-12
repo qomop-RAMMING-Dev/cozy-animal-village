@@ -71,7 +71,7 @@ class MemoryStore:
         npc_dialogue: str,
         npc_emotion_ko: str,
     ) -> None:
-        """성공한 대화 1턴을 미확정 상태로 저장함."""
+        """성공한 대화 1턴을 대화가 일어난 게임 시각과 함께 저장함."""
         conn = self._require_connection()
         created_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
         
@@ -112,6 +112,30 @@ class MemoryStore:
             )
             for player_message, npc_dialogue, npc_emotion, day in reversed(rows)
         ]
+    
+    def delete_turns_from(self, save_id: str, day: int, elapsed_minutes: int) -> int:
+        """(day, elapsed_minutes) 시각과 그 이후의 대화 턴을 지우고, 지운 개수를 반환함."""
+        conn = self._require_connection()
+        with conn:
+            cursor = conn.execute(
+                """
+                DELETE FROM conversation_turns
+                WHERE save_id = ?
+                AND (day > ? OR (day = ? AND elapsed_minutes >= ?))
+                """,
+                (save_id, day, day, elapsed_minutes),
+            )
+        return cursor.rowcount
+    
+    def delete_save(self, save_id: str) -> int:
+        """세이브 1개의 대화 기록을 모두 지우고, 지운 개수를 반환함."""
+        conn = self._require_connection()
+        with conn:
+            cursor = conn.execute(
+                "DELETE FROM conversation_turns WHERE save_id = ?",
+                (save_id,),
+            )
+        return cursor.rowcount
         
     def _require_connection(self) -> sqlite3.Connection:
         if self._conn is None:

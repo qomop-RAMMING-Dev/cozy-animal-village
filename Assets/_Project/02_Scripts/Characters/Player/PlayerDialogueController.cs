@@ -34,6 +34,10 @@ public class PlayerDialogueController : MonoBehaviour
 
     // 진행 중인 AI 요청의 취소용. 대화가 끝나면 취소해서 늦게 온 응답이 다음 대화에 섞이지 않게 함.
     private CancellationTokenSource _replyCancellation;
+    
+    // 이어하기 후 서버에서 저장하지 않은 대화를 지웠는지 여부.
+    // 성공할 때까지 AI 요청마다 먼저 다시 시도함.
+    private bool _isMemoryRolledBack;
 
     private NPC _currentNpc;
     private DialogueState _state = DialogueState.Idle;
@@ -207,8 +211,17 @@ public class PlayerDialogueController : MonoBehaviour
 
         try
         {
-            ChatRequest request = _chatContextProvider.CreateRequest(npcData, playerMessage);
-            ChatResult result = await _aiChatClient.SendAsync(request, token);
+            if (!_isMemoryRolledBack)
+            {
+                // 되돌리기가 성공하기 전에는 /chat을 보내지 않으므로, 다시 보내도 이번 판의 대화는 지워지지 않음.
+                RollbackRequest rollback = _chatContextProvider.CreateRollbackRequest();
+                _isMemoryRolledBack = rollback == null || await _aiChatClient.RollbackAsync(rollback, token);
+            }
+            
+            // 지난 판의 저장하지 않은 대화가 기억에 섞이지 않도록, 지우기 전에는 AI를 부르지 않음.
+            ChatResult result = _isMemoryRolledBack
+                ? await _aiChatClient.SendAsync(_chatContextProvider.CreateRequest(npcData, playerMessage), token)
+                : ChatResult.Failure("저장하지 않은 대화 기록을 지우지 못함.");
 
             if (result.IsSuccess)
             {

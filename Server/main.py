@@ -3,6 +3,8 @@ AI 채팅 서버 (FastAPI)
 
 - POST /chat: 최근 대화 조회 -> 프롬프트 조립 -> Groq 호출 -> 성공한 턴 저장 -> 대사와 감정 반환
 - GET /health: 서버 동작 확인
+- POST /saves/{saveId}/rollback: 이어하기 시 저장 시각 이후의 대화 기록 삭제
+- DELETE /saves/{saveId}: 처음부터 시 이전 세이브의 대화 기록 삭제
 
 실행 (Server 폴더, 가상 환경 활성화 상태):
     uvicorn main:app --reload
@@ -21,7 +23,16 @@ from fastapi.responses import JSONResponse
 from llm_client import LlmClient, LlmError
 from memory_store import MemoryStore
 from prompt_builder import RECENT_TURN_LIMIT, PromptBuilder
-from schemas import ChatRequest, ChatResponse, ErrorCode, ErrorResponse, HealthResponse
+from schemas import (
+    ChatRequest,
+    ChatResponse,
+    DeleteResponse,
+    ErrorCode,
+    ErrorResponse,
+    HealthResponse,
+    Identifier,
+    RollbackRequest,
+)  
 
 SERVER_DIR = Path(__file__).resolve().parent
 PROMPTS_DIR = SERVER_DIR / "prompts"
@@ -106,6 +117,23 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse | JSONRespon
 async def health() -> HealthResponse:
     """서버가 요청을 받을 수 있는지 확인함."""
     return HealthResponse()
+
+
+@app.post("/saves/{save_id}/rollback", response_model=DeleteResponse)
+async def rollback_save(save_id: Identifier, body: RollbackRequest, request: Request) -> DeleteResponse:
+    """이어하기 시 저장하지 않은 대화를 지움. 불러온 세이브의 저장 시각과 그 이후 기록이 대상."""
+    deleted = request.app.state.memory.delete_turns_from(save_id, body.day, body.elapsed_minutes)
+    logger.info("rollback save=%s day=%d minutes=%d deleted=%d",
+                save_id, body.day, body.elapsed_minutes, deleted)
+    return DeleteResponse(deleted_turns=deleted)
+
+
+@app.delete("/saves/{save_id}", response_model=DeleteResponse)
+async def delete_save(save_id: Identifier, request: Request) -> DeleteResponse:
+    """처음부터 시작할 때 이전 세이브의 대화 기록을 모두 지움."""
+    deleted = request.app.state.memory.delete_save(save_id)
+    logger.info("delete save=%s deleted=%d", save_id, deleted)
+    return DeleteResponse(deleted_turns=deleted)
 
 
 def _error_response(error: LlmError) -> JSONResponse:

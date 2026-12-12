@@ -159,3 +159,19 @@ class HealthResponse(CamelModel):
     """GET /health 응답"""
 
     status: Literal["ok"] = "ok"    
+
+
+# ========================================================
+# POST /saves/{saveId}/rollback, DELETE /saves/{saveId}
+# ========================================================
+class RollbackRequest(CamelModel):
+    """이어하기로 불러온 세이브의 저장 시각. 이 시각과 그 이후의 대화 기록을 지움."""
+    
+    day: int = Field(ge=1)
+    elapsed_minutes: int = Field(ge=0)
+
+
+class DeleteResponse(CamelModel):
+    """지운 대화 턴 수. 로그와 테스트 확인용."""
+    
+    deleted_turns: int

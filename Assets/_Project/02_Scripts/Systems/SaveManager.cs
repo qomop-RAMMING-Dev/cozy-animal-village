@@ -28,6 +28,11 @@ public class SaveManager : MonoBehaviour
 
     // Awake에서 읽고 Start에서 적용할 데이터. 새 게임이면 null.
     private SaveData _loadedData;
+    
+    // 이어하기로 불러온 시각. 서버 대화 기록을 되돌리는 기준이며, 새 게임이면 _hasLoadedSave가 false.
+    private bool _hasLoadedSave;
+    private int _loadedDay;
+    private int _loadedElapsedMinutes;
 
     /// <summary> 서버 대화 기록과 이 세이브를 묶는 키. Awake 이후부터 사용할 수 있음. </summary>
     public string SaveId { get; private set; }
@@ -88,6 +93,11 @@ public class SaveManager : MonoBehaviour
     private void Apply(SaveData data)
     {
         _timeManager.Restore(data.Day, data.ElapsedMinutes);
+        
+        // 대화 턴도 TimeManager 시각으로 저장되므로, 파일 값이 아닌 복원된 시각을 기준으로 씀.
+        _hasLoadedSave = true;
+        _loadedDay = _timeManager.Day;
+        _loadedElapsedMinutes = _timeManager.ElapsedMinutes;
 
         if (data.Items != null)
         {
@@ -125,6 +135,17 @@ public class SaveManager : MonoBehaviour
         _sleepController.MovePlayerToWakePoint();
     }
 
+    /// <summary>
+    /// 이어하기로 불러온 시각을 돌려줌 (새 게임이면 false).
+    /// 잠으로 다시 저장해도 바뀌지 않으며, 서버에서 저장하지 않은 대화를 지우는 기준으로 씀.
+    /// </summary>
+    public bool TryGetLoadedSavePoint(out int day, out int elapsedMinutes)
+    {
+        day = _loadedDay;
+        elapsedMinutes = _loadedElapsedMinutes;
+        return _hasLoadedSave;
+    }
+    
     private void Save()
     {
         var data = new SaveData

@@ -52,6 +52,17 @@ public class ChatContextProvider : MonoBehaviour
             world, relationship, npcContext);
     }
 
+    /// <summary>
+    /// 저장하지 않은 대화 기록을 지우는 요청을 만듦.
+    /// 새 게임이면 지울 기록이 없으므로 null.
+    /// </summary>
+    public RollbackRequest CreateRollbackRequest()
+    {
+        return _saveManager.TryGetLoadedSavePoint(out int day, out int elapsedMinutes)
+            ? new RollbackRequest(_saveManager.SaveId, day, elapsedMinutes)
+            : null;
+    }
+
     // 서버는 빈 문장이 하나라도 있으면 요청 전체를 거부하므로, 빈 문장은 목록에 넣지 않음.
     private List<string> GetActiveQuests()
     {

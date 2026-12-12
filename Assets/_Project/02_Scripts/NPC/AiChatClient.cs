@@ -41,6 +41,8 @@ public readonly struct ChatResult
 public sealed class AiChatClient
 {
     private const string CHAT_PATH = "/chat";
+    private const string SAVES_PATH = "/saves/";
+    private const string ROLLBACK_PATH = "/rollback";
     private const string JSON_CONTENT_TYPE = "application/json; charset=utf-8";
 
     // enum을 서버와 같은 camelCase 문자열로 주고받음. (TimeOfDay.Morning <-> "morning", BestFriend <-> "bestFriend")
@@ -49,6 +51,7 @@ public sealed class AiChatClient
         Converters = { new StringEnumConverter(new CamelCaseNamingStrategy()) },
     };
 
+    private readonly string _serverUrl;
     private readonly string _chatUrl;
     private readonly int _timeoutSec;
 
@@ -56,7 +59,8 @@ public sealed class AiChatClient
     {
         if (settings == null) throw new ArgumentNullException(nameof(settings));
 
-        _chatUrl = settings.ServerUrl.TrimEnd('/') + CHAT_PATH;
+        _serverUrl = settings.ServerUrl.TrimEnd('/');
+        _chatUrl = _serverUrl + CHAT_PATH;
         _timeoutSec = settings.TimeoutSec;
     }
 
@@ -92,6 +96,77 @@ public sealed class AiChatClient
             return ChatResult.Failure(DescribeFailure(webRequest));
 
         return ParseResponse(webRequest.downloadHandler.text);
+    }
+
+    /// <summary>
+    /// 이어하기로 불러온 세이브의 저장 시각과 그 이후의 대화 기록을 서버에서 지움 (성공하면 true).
+    /// cancellationToken이 취소되면 요청을 중단하고 OperationCanceledException을 던짐.
+    /// </summary>
+    public async Awaitable<bool> RollbackAsync(RollbackRequest request, CancellationToken cancellationToken)
+    {
+        if (request == null) throw new ArgumentNullException(nameof(request));
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        string body = JsonConvert.SerializeObject(request, _jsonSettings);
+
+        using var webRequest = CreateJsonPost(GetSaveUrl(request.SaveId) + ROLLBACK_PATH, body);
+        await SendWebRequestAsync(webRequest, cancellationToken);
+
+        return CheckSuccess(webRequest, "대화 기록 되돌리기");
+    }
+
+    /// <summary>
+    /// 세이브 1개의 대화 기록을 서버에서 모두 지움.
+    /// 성공하면 true.
+    /// 처음부터 시작할 때 사용함.
+    /// </summary>
+    public async Awaitable<bool> DeleteSaveAsync(string saveId, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(saveId)) throw new ArgumentException("saveId가 비어 있음", nameof(saveId));
+
+        cancellationToken.ThrowIfCancellationRequested();
+
+        using var webRequest = UnityWebRequest.Delete(GetSaveUrl(saveId));
+        // Delete()는 응답을 받을 핸들러를 만들지 않아서, 실패 원인을 읽을 수 있게 직접 붙임.
+        webRequest.downloadHandler = new DownloadHandlerBuffer();
+        await SendWebRequestAsync(webRequest, cancellationToken);
+
+        return CheckSuccess(webRequest, "대화 기록 삭제");
+    }
+
+    private string GetSaveUrl(string saveId) => _serverUrl + SAVES_PATH + Uri.EscapeDataString(saveId);
+
+    private static UnityWebRequest CreateJsonPost(string url, string json)
+    {
+        var webRequest = new UnityWebRequest(url, UnityWebRequest.kHttpVerbPOST);
+        webRequest.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json));
+        webRequest.downloadHandler = new DownloadHandlerBuffer();
+        webRequest.SetRequestHeader("Content-Type", JSON_CONTENT_TYPE);
+        return webRequest;
+    }
+
+    private async Awaitable SendWebRequestAsync(UnityWebRequest webRequest, CancellationToken cancellationToken)
+    {
+        webRequest.timeout = _timeoutSec;
+        
+        // 대화가 끝나 취소되면 요청을 바로 중단해서, 늦게 온 응답을 기다리지 않게 함.
+        // AsyncOperation을 await하면 요청이 끝날 때 메인 스레드에서 이어서 실행됨.
+        // 연결 실패, 시간 초과, HTTP 오류도 예외 없이 끝나므로 호출한 쪽에서 webRequest.result로 판단함.
+        using (cancellationToken.Register(webRequest.Abort))
+        {
+            await webRequest.SendWebRequest();
+        }
+
+        cancellationToken.ThrowIfCancellationRequested();
+    }
+
+    private static bool CheckSuccess(UnityWebRequest webRequest, string action)
+    {
+        if (webRequest.result == UnityWebRequest.Result.Success) return true;
+        
+        Debug.LogWarning($"[{nameof(AiChatClient)}] {action} 실패: {DescribeFailure(webRequest)}");
+        return false;
     }
 
     private static ChatResult ParseResponse(string json)

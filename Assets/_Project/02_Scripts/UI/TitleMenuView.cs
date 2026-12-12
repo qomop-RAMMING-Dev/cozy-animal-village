@@ -1,3 +1,5 @@
+using System;
+using System.Threading;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -23,6 +25,10 @@ public class TitleMenuView : MonoBehaviour
     [SerializeField] private GameObject _confirmPanel;
     [SerializeField] private Button _confirmYesButton;
     [SerializeField] private Button _confirmNoButton;
+
+    [Header("AI Chat")]
+    [Tooltip("처음부터를 고르면 이전 세이브의 서버 대화 기록을 지우는 데 씀. 비어있으면 서버 기록은 남음 (게임 진행에는 영향 없음).")]
+    [SerializeField] private AiChatSettings _aiChatSettings;
 
     // 씬을 불러오는 동안 버튼이 다시 눌려 중복으로 불러오지 않게 함.
     private bool _isLoading;
@@ -94,12 +100,18 @@ public class TitleMenuView : MonoBehaviour
 
     private void HandleConfirmYesClicked()
     {
+        // 파일을 지우면 세이브 ID를 읽을 수 없으므로 먼저 읽어 둠.
+        string oldSaveId = SaveFile.TryLoad(out SaveData oldData) ? oldData.SaveId : null;
+        
         // 지우지 못한 채 시작하면 게임 씬이 이전 세이브를 불러오므로 진행하지 않음.
         if (!SaveFile.TryDelete())
         {
             SetConfirmVisible(false);
             return;
         }
+
+        if (_aiChatSettings != null && !string.IsNullOrWhiteSpace(oldSaveId))
+            _ = DeleteServerMemoryAsync(new AiChatClient(_aiChatSettings), oldSaveId);
 
         LoadGameScene();
     }
@@ -135,5 +147,18 @@ public class TitleMenuView : MonoBehaviour
 
         _isLoading = true;
         SceneManager.LoadScene(_gameSceneName);
+    }
+
+    private static async Awaitable DeleteServerMemoryAsync(AiChatClient client, string saveId)
+    {
+        try
+        {
+            await client.DeleteSaveAsync(saveId, CancellationToken.None);
+        }
+        catch (Exception e)
+        {
+            // 기다리지 않고 호출하므로 예상하지 못한 예외는 여기서 기록함.
+            Debug.LogException(e);
+        }
     }
 }
