@@ -3,6 +3,9 @@ AI 채팅 서버 (FastAPI)
 
 - POST /chat: 최근 대화 조회 -> 프롬프트 조립 -> Groq 호출 -> 성공한 턴 저장 -> 대사와 감정 반환
 - GET /health: 서버 동작 확인
+- POST /saves/{saveId}/rollback: 이어하기 시 저장 시각 이후의 대화 기록 삭제
+- DELETE /saves/{saveId}: 처음부터 시 이전 세이브의 대화 기록 삭제
+- POST /dialogue/end: 대화 종료 시 아직 정리하지 않은 대화를 장기 기억으로 정리
 
 실행 (Server 폴더, 가상 환경 활성화 상태):
     uvicorn main:app --reload
@@ -20,8 +23,19 @@ from fastapi.responses import JSONResponse
 
 from llm_client import LlmClient, LlmError
 from memory_store import MemoryStore
-from prompt_builder import RECENT_TURN_LIMIT, PromptBuilder
-from schemas import ChatRequest, ChatResponse, ErrorCode, ErrorResponse, HealthResponse
+from prompt_builder import RECENT_TURN_LIMIT, SUMMARY_TURN_LIMIT, PromptBuilder
+from schemas import (
+    ChatRequest,
+    ChatResponse,
+    DeleteResponse,
+    DialogueEndRequest,
+    DialogueEndResponse,
+    ErrorCode,
+    ErrorResponse,
+    HealthResponse,
+    Identifier,
+    RollbackRequest,
+)
 
 SERVER_DIR = Path(__file__).resolve().parent
 PROMPTS_DIR = SERVER_DIR / "prompts"
@@ -80,7 +94,8 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse | JSONRespon
     # async def 엔드포인트와 lifespan은 모두 이벤트 루프 스레드에서 돌아서 같은 연결을 써도 됨.
     # (def 엔드포인트로 바꾸면 스레드 풀에서 돌기 때문에 오류가 남)
     history = state.memory.get_recent_turns(body.save_id, body.npc_id, RECENT_TURN_LIMIT)
-    messages = state.prompt_builder.build(body, history)
+    memory = state.memory.get_latest_memory(body.save_id, body.npc_id)
+    messages = state.prompt_builder.build(body, history, memory)
 
     try:
         reply = await state.llm.generate_reply(messages)
@@ -94,6 +109,7 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse | JSONRespon
         save_id=body.save_id,
         npc_id=body.npc_id,
         day=body.world.day,
+        elapsed_minutes=body.world.elapsed_minutes,
         player_message=body.message,
         npc_dialogue=reply.dialogue,
         npc_emotion_ko=reply.emotion_ko,
@@ -101,10 +117,63 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse | JSONRespon
     return ChatResponse(dialogue=reply.dialogue, emotion=reply.emotion)
 
 
+@app.post(
+    "/dialogue/end",
+    response_model=DialogueEndResponse,
+    responses={status: {"model": ErrorResponse} for status in set(ERROR_STATUS.values())},
+)
+async def end_dialogue(body: DialogueEndRequest, request: Request) -> DialogueEndResponse | JSONResponse:
+    """이전 기억과 아직 정리하지 않은 대화를 합쳐 새 장기 기억을 저장함."""
+    state = request.app.state
+
+    previous = state.memory.get_latest_memory(body.save_id, body.npc_id)
+    after_turn_id = previous.last_turn_id if previous else 0
+    turns = state.memory.get_turns_after(body.save_id, body.npc_id, after_turn_id, SUMMARY_TURN_LIMIT)
+    if not turns:
+        return DialogueEndResponse(summarized_turns=0)
+
+    try:
+        summary = await state.llm.generate_summary(state.prompt_builder.build_summary(previous, turns))
+    except LlmError as e:
+        # 정리하지 못한 턴은 그대로 남아 다음 대화 종료 때 다시 정리함
+        logger.warning("기억 정리 실패 save=%s npc=%s: %s", body.save_id, body.npc_id, e)
+        return _error_response(e)
+
+    # Groq를 기다리는 동안 되돌리기나 다른 정리 요청이 있었으면 저장하지 않음
+    saved = state.memory.add_memory(
+        save_id=body.save_id,
+        npc_id=body.npc_id,
+        base_memory_id=previous.memory_id if previous else None,
+        last_turn_id=turns[-1].turn_id,
+        facts=summary.facts,
+        avoid_topics=summary.avoid_topics,
+    )
+    logger.info("기억 정리 save=%s npc=%s turns=%d saved=%s facts=%d",
+                body.save_id, body.npc_id, len(turns), saved, len(summary.facts))
+    return DialogueEndResponse(summarized_turns=len(turns) if saved else 0)
+
+
 @app.get("/health", response_model=HealthResponse)
 async def health() -> HealthResponse:
     """서버가 요청을 받을 수 있는지 확인함."""
     return HealthResponse()
+
+
+@app.post("/saves/{save_id}/rollback", response_model=DeleteResponse)
+async def rollback_save(save_id: Identifier, body: RollbackRequest, request: Request) -> DeleteResponse:
+    """이어하기 시 저장하지 않은 대화를 지움. 불러온 세이브의 저장 시각과 그 이후 기록이 대상."""
+    deleted = request.app.state.memory.delete_turns_from(save_id, body.day, body.elapsed_minutes)
+    logger.info("rollback save=%s day=%d minutes=%d deleted=%d",
+                save_id, body.day, body.elapsed_minutes, deleted)
+    return DeleteResponse(deleted_turns=deleted)
+
+
+@app.delete("/saves/{save_id}", response_model=DeleteResponse)
+async def delete_save(save_id: Identifier, request: Request) -> DeleteResponse:
+    """처음부터 시작할 때 이전 세이브의 대화 기록을 모두 지움."""
+    deleted = request.app.state.memory.delete_save(save_id)
+    logger.info("delete save=%s deleted=%d", save_id, deleted)
+    return DeleteResponse(deleted_turns=deleted)
 
 
 def _error_response(error: LlmError) -> JSONResponse:

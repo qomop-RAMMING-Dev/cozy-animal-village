@@ -99,8 +99,12 @@ class WorldState(CamelModel):
     time_of_day: TimeOfDay
     hour: int = Field(ge=0, le=23)  # 시계 기준 시 (0~23)
     minute: int = Field(ge=0, le=59)  # 시계 기준 분 (0~59)
+    # 하루 시작부터 지난 게임 분. 자정을 넘겨도 계속 커지므로 저장 시각과 비교할 때 사용.
+    elapsed_minutes: int = Field(ge=0)
     active_quests: list[ShortText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
     village_progress: list[ShortText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
+    # 퀘스트 완료, 선물 같은 최근 사건. Unity 세이브에 들어 있어 이어하기와 함께 되돌아감.
+    recent_events: list[ShortText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
     
     
 class Relationship(CamelModel):
@@ -157,3 +161,35 @@ class HealthResponse(CamelModel):
     """GET /health 응답"""
 
     status: Literal["ok"] = "ok"    
+
+
+# ========================================================
+# POST /saves/{saveId}/rollback, DELETE /saves/{saveId}
+# ========================================================
+class RollbackRequest(CamelModel):
+    """이어하기로 불러온 세이브의 저장 시각. 이 시각과 그 이후의 대화 기록을 지움."""
+    
+    day: int = Field(ge=1)
+    elapsed_minutes: int = Field(ge=0)
+
+
+class DeleteResponse(CamelModel):
+    """지운 대화 턴 수. 로그와 테스트 확인용."""
+    
+    deleted_turns: int
+
+
+# ====================
+# POST /dialogue/end
+# ====================
+class DialogueEndRequest(CamelModel):
+    """대화를 끝낸 NPC. 아직 정리하지 않은 대화를 장기 기억으로 정리함."""
+    
+    save_id: Identifier
+    npc_id: Identifier
+
+
+class DialogueEndResponse(CamelModel):
+    """이번에 기억으로 정리한 대화 턴 수. 정리할 대화가 없거나 저장하지 않았으면 0."""
+    
+    summarized_turns: int

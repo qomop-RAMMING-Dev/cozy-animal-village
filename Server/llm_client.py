@@ -48,6 +48,26 @@ RESPONSE_FORMAT = {
     "json_schema": {"name": "npc_reply", "strict": True, "schema": RESPONSE_SCHEMA},
 }
 
+# 장기 기억 정리 결과.
+# 개수 제한은 parse_summary에서 자름.
+MAX_FACTS = 8
+MAX_AVOID_TOPICS = 4
+
+SUMMARY_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "facts": {"type": "array", "items": {"type": "string"}},
+        "avoid_topics": {"type": "array", "items": {"type": "string"}},
+    },
+    "required": ["facts", "avoid_topics"],
+    "additionalProperties": False,
+}
+
+SUMMARY_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {"name": "memory_summary", "strict": True, "schema": SUMMARY_SCHEMA},
+}
+
 
 @dataclass(frozen=True)
 class LlmReply:
@@ -56,6 +76,14 @@ class LlmReply:
     dialogue: str
     emotion_ko: str
     emotion: Emotion
+
+
+@dataclass(frozen=True)
+class MemorySummary:
+    """검증을 통과한 장기 기억 정리 결과."""
+    
+    facts: list[str]
+    avoid_topics: list[str]
 
 
 class LlmError(Exception):
@@ -91,24 +119,31 @@ class LlmClient:
         검증된 대답을 돌려줌. 실패하면 LlmError를 던짐.
         형식이 틀린 응답이면 같은 messages로 1회 재요청함 (최악의 경우 Groq 2회 호출).
         """
+        return await self._generate(messages, RESPONSE_FORMAT, parse_reply)
+        
+    async def generate_summary(self, messages: list[dict]) -> MemorySummary:
+        """장기 기억 정리 결과를 돌려줌. 실패와 재요청 규칙은 generate_reply와 같음."""
+        return await self._generate(messages, SUMMARY_FORMAT, parse_summary)
+        
+    async def _generate(self, messages: list[dict], response_format: dict, parse):
         try:
-            return await self._request_once(messages)
+            return await self._request_once(messages, response_format, parse)
         except LlmError as e:
             # 형식 오류는 모델 출력이 매번 달라서 다시 보내면 성공할 수 있음.
             # 나머지 원인은 바로 다시 보내도 같은 결과일 가능성이 커서 재요청하지 않음.
             if e.code != ErrorCode.INVALID_LLM_OUTPUT:
                 raise
             logger.warning("응답 형식 오류, 1회 재요청: %s", e)
+            
+        return await self._request_once(messages, response_format, parse)
 
-        return await self._request_once(messages)
-
-    async def _request_once(self, messages: list[dict]) -> LlmReply:
-        """Groq를 1회 호출하고 응답을 검증함."""
+    async def _request_once(self, messages: list[dict], response_format: dict, parse):
+        """Groq를 1회 호출하고 parse로 응답을 검증함."""
         try:
             completion = await self._client.chat.completions.create(
                 model=self._model,
                 messages=messages,
-                response_format=RESPONSE_FORMAT,
+                response_format=response_format,
                 max_completion_tokens=MAX_COMPLETION_TOKENS,
                 # reasoning_effort는 SDK 버전에 따라 인자로 없을 수 있어 extra_body로 넣음 (2단계와 같음)
                 extra_body={"reasoning_effort": self._reasoning_effort},
@@ -139,14 +174,49 @@ class LlmClient:
             )
 
         choice = completion.choices[0]
-        return parse_reply(choice.message.content, choice.finish_reason)
+        return parse(choice.message.content, choice.finish_reason)
 
 
 def parse_reply(content: str | None, finish_reason: str | None = None) -> LlmReply:
     """모델 출력 문자열을 검증해 LlmReply로 바꿈. 형식이 틀리면 INVALID_LLM_OUTPUT."""
+    data = _load_json_object(content, finish_reason)
+    
+    dialogue = data.get("dialogue")
+    if not isinstance(dialogue, str) or not dialogue.strip():
+        raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, "dialogue 누락 또는 빈 값")
+        
+    emotion_ko = data.get("emotion")
+    emotion = EMOTION_FROM_KOREAN.get(emotion_ko) if isinstance(emotion_ko, str) else None
+    if emotion is None:
+        raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, f"emotion 값 오류: {emotion_ko!r}")
+        
+    return LlmReply(dialogue=dialogue.strip(), emotion_ko=emotion_ko, emotion=emotion)
+
+
+def parse_summary(content: str | None, finish_reason: str | None = None) -> MemorySummary:
+    """모델 출력 문자열을 검증해 MemorySummary로 바꿈. 빈 항목은 버리고 최대 개수만큼 자름."""
+    data = _load_json_object(content, finish_reason)
+    
+    facts = data.get("facts")
+    avoid_topics = data.get("avoid_topics")
+    if not isinstance(facts, list) or not isinstance(avoid_topics, list):
+        raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, "facts 또는 avoid_topics가 목록이 아님")
+        
+    return MemorySummary(
+        facts=_clean_items(facts)[:MAX_FACTS],
+        avoid_topics=_clean_items(avoid_topics)[:MAX_AVOID_TOPICS],
+    )
+
+
+def _clean_items(items: list) -> list[str]:
+    return [item.strip() for item in items if isinstance(item, str) and item.strip()]
+
+
+def _load_json_object(content: str | None, finish_reason: str | None) -> dict:
+    """모델 출력을 JSON 객체로 읽음. 비었거나 객체가 아니면 INVALID_LLM_OUTPUT."""
     if not content:
         raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, f"빈 응답 (finish_reason={finish_reason})")
-
+    
     try:
         data = json.loads(content)
     except json.JSONDecodeError as e:
@@ -154,20 +224,10 @@ def parse_reply(content: str | None, finish_reason: str | None = None) -> LlmRep
         raise LlmError(
             ErrorCode.INVALID_LLM_OUTPUT, f"JSON 파싱 실패 (finish_reason={finish_reason}): {e}"
         ) from e
-
+    
     if not isinstance(data, dict):
         raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, f"JSON 객체가 아님: {type(data).__name__}")
-
-    dialogue = data.get("dialogue")
-    if not isinstance(dialogue, str) or not dialogue.strip():
-        raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, "dialogue 누락 또는 빈 값")
-
-    emotion_ko = data.get("emotion")
-    emotion = EMOTION_FROM_KOREAN.get(emotion_ko) if isinstance(emotion_ko, str) else None
-    if emotion is None:
-        raise LlmError(ErrorCode.INVALID_LLM_OUTPUT, f"emotion 값 오류: {emotion_ko!r}")
-
-    return LlmReply(dialogue=dialogue.strip(), emotion_ko=emotion_ko, emotion=emotion)
+    return data
 
 
 def _parse_retry_after(headers) -> float | None:

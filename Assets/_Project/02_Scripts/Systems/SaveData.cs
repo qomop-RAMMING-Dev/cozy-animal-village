@@ -34,6 +34,9 @@ public sealed class SaveData
 
     /// <summary> 마지막으로 선물한 날. 0이면 아직 없음. </summary>
     [JsonProperty("lastGiftDay")] public int LastGiftDay { get; set; }
+
+    /// <summary> 최근 게임 사건 문장 (GameEventLog). AI 대화에 들어감. </summary>
+    [JsonProperty("recentEvents")] public List<string> RecentEvents { get; set; } = new List<string>();
 }
 
 /// <summary>

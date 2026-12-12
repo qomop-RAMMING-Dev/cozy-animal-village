@@ -43,15 +43,19 @@ public sealed class ChatWorldState
         TimeOfDay timeOfDay,
         int hour,
         int minute,
+        int elapsedMinutes,
         IReadOnlyList<string> activeQuests,
-        IReadOnlyList<string> villageProgress)
+        IReadOnlyList<string> villageProgress,
+        IReadOnlyList<string> recentEvents)
     {
         Day = day;
         TimeOfDay = timeOfDay;
         Hour = hour;
         Minute = minute;
+        ElapsedMinutes = elapsedMinutes;
         ActiveQuests = activeQuests;
         VillageProgress = villageProgress;
+        RecentEvents = recentEvents;
     }
 
     [JsonProperty("day")] public int Day { get; }
@@ -63,8 +67,14 @@ public sealed class ChatWorldState
     /// <summary> 시계 기준 분 (0~59). </summary>
     [JsonProperty("minute")] public int Minute { get; }
 
+    /// <summary> 하루 시작 시각부터 지난 게임 분. 서버가 저장 시각과 비교해 저장하지 않은 대화를 구분함. </summary>
+    [JsonProperty("elapsedMinutes")] public int ElapsedMinutes { get; }
+    
     [JsonProperty("activeQuests")] public IReadOnlyList<string> ActiveQuests { get; }
     [JsonProperty("villageProgress")] public IReadOnlyList<string> VillageProgress { get; }
+    
+    /// <summary> 퀘스트 완료, 선물 같은 최근 사건 문장. 오래된 것부터 놓임. </summary>
+    [JsonProperty("recentEvents")] public IReadOnlyList<string> RecentEvents { get; }
 }
 
 /// <summary>
@@ -112,4 +122,39 @@ public sealed class ChatErrorResponse
 {
     [JsonProperty("error")] public string Error { get; private set; }
     [JsonProperty("retryAfterSec")] public float? RetryAfterSec { get; private set; }
+}
+
+/// <summary>
+/// 이어하기 시 저장하지 않은 대화 기록을 지우는 요청 (POST /saves/{saveId}/rollback).
+/// 서버는 이 시각과 그 이후의 기록을 지움.
+/// </summary>
+public sealed class RollbackRequest
+{
+    public RollbackRequest(string saveId, int day, int elapsedMinutes)
+    {
+        SaveId = saveId;
+        Day = day;
+        ElapsedMinutes = elapsedMinutes;
+    }
+    
+    /// <summary> 요청 주소에 들어가므로 본문에는 넣지 않음. </summary>
+    [JsonIgnore] public string SaveId { get; }
+    
+    [JsonProperty("day")] public int Day { get; }
+    [JsonProperty("elapsedMinutes")] public int ElapsedMinutes { get; }
+}
+
+/// <summary>
+/// 대화가 끝났을 때 아직 정리하지 않은 대화를 장기 기억으로 요약하라는 요청 (POST /dialogue/end).
+/// </summary>
+public sealed class DialogueEndRequest
+{
+    public DialogueEndRequest(string saveId, string npcId)
+    {
+        SaveId = saveId;
+        NpcId = npcId;
+    }
+    
+    [JsonProperty("saveId")] public string SaveId { get; }
+    [JsonProperty("npcId")] public string NpcId { get; }
 }

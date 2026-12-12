@@ -20,10 +20,13 @@ public class ChatContextProvider : MonoBehaviour
     [Tooltip("NPC와의 관계 단계를 제공함.")]
     [SerializeField] private AffinitySystem _affinitySystem;
 
+    [Tooltip("퀘스트 완료, 선물 같은 최근 사건을 제공함.")]
+    [SerializeField] private GameEventLog _gameEventLog;
+
     private void Awake()
     {
         if (_timeManager == null || _saveManager == null
-            || _questManager == null || _affinitySystem == null)
+            || _questManager == null || _affinitySystem == null || _gameEventLog == null)
             Debug.LogError($"[{nameof(ChatContextProvider)}] 필요한 참조가 할당되지 않았습니다.", this);
     }
 
@@ -34,12 +37,14 @@ public class ChatContextProvider : MonoBehaviour
     public ChatRequest CreateRequest(NPCData npc, string playerMessage)
     {
         var world = new ChatWorldState(
-            _timeManager.Day, 
+            _timeManager.Day,
             _timeManager.CurrentTimeOfDay,
-            _timeManager.Hour, 
+            _timeManager.Hour,
             _timeManager.Minute,
+            _timeManager.ElapsedMinutes,
             GetActiveQuests(),
-            GetVillageProgress());
+            GetVillageProgress(),
+            _gameEventLog.GetEvents());
 
         RelationshipStage stage = _affinitySystem.GetStage(npc);
 
@@ -49,6 +54,25 @@ public class ChatContextProvider : MonoBehaviour
 
         return new ChatRequest(_saveManager.SaveId, npc.NpcId, playerMessage,
             world, relationship, npcContext);
+    }
+
+    /// <summary>
+    /// 저장하지 않은 대화 기록을 지우는 요청을 만듦.
+    /// 새 게임이면 지울 기록이 없으므로 null.
+    /// </summary>
+    public RollbackRequest CreateRollbackRequest()
+    {
+        return _saveManager.TryGetLoadedSavePoint(out int day, out int elapsedMinutes)
+            ? new RollbackRequest(_saveManager.SaveId, day, elapsedMinutes)
+            : null;
+    }
+
+    /// <summary>
+    /// 대화 종료 시 서버에 기억 정리를 요청할 때 쓰는 요청을 만듦.
+    /// </summary>
+    public DialogueEndRequest CreateDialogueEndRequest(NPCData npc)
+    {
+        return new DialogueEndRequest(_saveManager.SaveId, npc.NpcId);
     }
 
     // 서버는 빈 문장이 하나라도 있으면 요청 전체를 거부하므로, 빈 문장은 목록에 넣지 않음.

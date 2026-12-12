@@ -4678,6 +4678,7 @@ GameObject:
   - component: {fileID: 976250507}
   - component: {fileID: 976250506}
   - component: {fileID: 976250508}
+  - component: {fileID: 976250509}
   m_Layer: 0
   m_Name: QuestManager
   m_TagString: Untagged
@@ -4737,6 +4738,21 @@ MonoBehaviour:
   _targetNpc: {fileID: 11400000, guid: 9c796a5a8bba96a40a76668fd02da061, type: 2}
   _dialogueController: {fileID: 1937579269}
   _questManager: {fileID: 976250506}
+  _timeManager: {fileID: 1374432832}
+--- !u!114 &976250509
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976250505}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9b0c2a3b1d788c418d69f46575ca393, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameEventLog
+  _questManager: {fileID: 976250506}
+  _giftController: {fileID: 1937579273}
   _timeManager: {fileID: 1374432832}
 --- !u!1 &988893545
 GameObject:
@@ -6894,6 +6910,7 @@ MonoBehaviour:
   _resourceRespawner: {fileID: 1374432835}
   _questManager: {fileID: 976250506}
   _affinitySystem: {fileID: 976250508}
+  _gameEventLog: {fileID: 976250509}
   _knownItems:
   - {fileID: 11400000, guid: 5210d7cf7d74ea644879d89a4e58713e, type: 2}
   - {fileID: 11400000, guid: 7f6c4f7abfe52674f9e17304c1afa660, type: 2}
@@ -9825,6 +9842,7 @@ MonoBehaviour:
   _saveManager: {fileID: 1374432837}
   _questManager: {fileID: 976250506}
   _affinitySystem: {fileID: 976250508}
+  _gameEventLog: {fileID: 976250509}
 --- !u!4 &2062333791
 Transform:
   m_ObjectHideFlags: 0
