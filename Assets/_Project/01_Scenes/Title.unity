@@ -1670,6 +1670,7 @@ MonoBehaviour:
   _confirmPanel: {fileID: 114755363}
   _confirmYesButton: {fileID: 519256}
   _confirmNoButton: {fileID: 81024163}
+  _aiChatSettings: {fileID: 11400000, guid: dce769ce7d676d949b69d83fa765acba, type: 2}
 --- !u!114 &1699417709
 MonoBehaviour:
   m_ObjectHideFlags: 0
