@@ -61,14 +61,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.93, g: 0.93, b: 0.93, a: 1}
+  m_Color: {r: 0.92, g: 0.86, b: 0.77, a: 0.9}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 21300000, guid: 72a047c29b9224e4da24d39914cbf508, type: 3}
   m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -137,8 +137,8 @@ MonoBehaviour:
   _button: {fileID: 6979777206232968429}
   _background: {fileID: 8511521961159295871}
   _timeText: {fileID: 7512317988398108276}
-  _normalColor: {r: 0.93, g: 0.93, b: 0.93, a: 1}
-  _selectedColor: {r: 1, g: 0.85, b: 0.4, a: 1}
+  _normalColor: {r: 0.92, g: 0.86, b: 0.77, a: 0.9}
+  _selectedColor: {r: 0.95, g: 0.6, b: 0.29, a: 1}
   _selectedScale: 1.15
 --- !u!1 &8924053709046027523
 GameObject:
@@ -215,7 +215,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_fontColor: {r: 0.36, g: 0.25, b: 0.2, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

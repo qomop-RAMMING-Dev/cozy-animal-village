@@ -75,7 +75,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_fontColor: {r: 0.36, g: 0.25, b: 0.2, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -230,8 +230,8 @@ MonoBehaviour:
   _background: {fileID: 1733418900033775150}
   _iconImage: {fileID: 6295472563404877351}
   _nameText: {fileID: 2413786615096140831}
-  _normalColor: {r: 1, g: 1, b: 1, a: 0.85}
-  _highlightColor: {r: 1, g: 0.85, b: 0.4, a: 1}
+  _normalColor: {r: 0.92, g: 0.86, b: 0.77, a: 0.9}
+  _highlightColor: {r: 0.95, g: 0.6, b: 0.29, a: 1}
   _highlightScale: 1.15
 --- !u!1 &8192047073503141925
 GameObject:
