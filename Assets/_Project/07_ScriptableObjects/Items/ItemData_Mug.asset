@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc7033768e7839c43a6a320e37dc6abf, type: 3}
+  m_Name: ItemData_Mug
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  _itemId: city_mug
+  _displayName: "\uBA38\uADF8\uCEF5"
+  _icon: {fileID: 0}
+  _description: "\uB3C4\uC2DC\uC5D0\uC11C \uC4F0\uB358 \uC190\uC7A1\uC774 \uB2EC\uB9B0 \uB3C4\uC790\uAE30 \uCEF5. \uD50C\uB808\uC774\uC5B4\uAC00 \uB9E4\uC77C \uC544\uCE68 \uB530\uB73B\uD55C \uC74C\uB8CC\uB97C \uB9C8\uC2DC\uB358 \uBB3C\uAC74\uC774\uB2E4. \uC232\uC18D \uB9C8\uC744\uC5D0\uC11C\uB294 \uBCF4\uAE30 \uB4DC\uBB38 \uBAA8\uC591\uC774\uB2E4."

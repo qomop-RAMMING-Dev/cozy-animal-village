@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc7033768e7839c43a6a320e37dc6abf, type: 3}
+  m_Name: ItemData_Photo
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  _itemId: city_photo
+  _displayName: "\uC0AC\uC9C4 \uC561\uC790"
+  _icon: {fileID: 0}
+  _description: "\uB192\uC740 \uAC74\uBB3C\uC774 \uB298\uC5B4\uC120 \uB3C4\uC2DC \uD48D\uACBD\uC744 \uB2F4\uC740 \uC791\uC740 \uC0AC\uC9C4 \uC561\uC790. \uD50C\uB808\uC774\uC5B4\uAC00 \uB5A0\uB098\uC628 \uACF3\uC744 \uAE30\uC5B5\uD558\uB824\uACE0 \uCC59\uACA8 \uC628 \uBB3C\uAC74\uC774\uB2E4."

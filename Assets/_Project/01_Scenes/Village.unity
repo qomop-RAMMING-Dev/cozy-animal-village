@@ -1679,7 +1679,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovingBox
   _boxId: box_3
-  _contentItem: {fileID: 0}
+  _contentItem: {fileID: 11400000, guid: 4429082a15c0715499f41ba23ba73831, type: 2}
   _holdDuration: 1.5
   _interactionPrompt: "\uC0C1\uC790 \uC5F4\uAE30"
   _visualRoot: {fileID: 1942220518}
@@ -4643,7 +4643,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovingBox
   _boxId: box_1
-  _contentItem: {fileID: 0}
+  _contentItem: {fileID: 11400000, guid: 24c55f1d40d546447bc53f6ee92e5fba, type: 2}
   _holdDuration: 1.5
   _interactionPrompt: "\uC0C1\uC790 \uC5F4\uAE30"
   _visualRoot: {fileID: 442571059}
@@ -6918,6 +6918,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7f6c4f7abfe52674f9e17304c1afa660, type: 2}
   - {fileID: 11400000, guid: ecbcf944b3de01b4d81431ed20a25e00, type: 2}
   - {fileID: 11400000, guid: 9fe62e9f02930a44ebe4834118afd2ae, type: 2}
+  - {fileID: 11400000, guid: 24c55f1d40d546447bc53f6ee92e5fba, type: 2}
+  - {fileID: 11400000, guid: 6f50b020f220084489096ea9111051c4, type: 2}
+  - {fileID: 11400000, guid: 4429082a15c0715499f41ba23ba73831, type: 2}
+  - {fileID: 11400000, guid: 77c6c386c89949a4c9e8c8681a99e65d, type: 2}
   _movingBoxesRoot: {fileID: 1199923278}
 --- !u!1 &1459467759
 GameObject:
@@ -7606,7 +7610,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovingBox
   _boxId: box_4
-  _contentItem: {fileID: 0}
+  _contentItem: {fileID: 11400000, guid: 77c6c386c89949a4c9e8c8681a99e65d, type: 2}
   _holdDuration: 1.5
   _interactionPrompt: "\uC0C1\uC790 \uC5F4\uAE30"
   _visualRoot: {fileID: 2143749014}
@@ -9470,7 +9474,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovingBox
   _boxId: box_2
-  _contentItem: {fileID: 0}
+  _contentItem: {fileID: 11400000, guid: 6f50b020f220084489096ea9111051c4, type: 2}
   _holdDuration: 1.5
   _interactionPrompt: "\uC0C1\uC790 \uC5F4\uAE30"
   _visualRoot: {fileID: 832897997}

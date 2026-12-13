@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc7033768e7839c43a6a320e37dc6abf, type: 3}
+  m_Name: ItemData_Umbrella
+  m_EditorClassIdentifier: Assembly-CSharp::ItemData
+  _itemId: city_umbrella
+  _displayName: "\uC811\uC774\uC2DD \uC6B0\uC0B0"
+  _icon: {fileID: 0}
+  _description: "\uBC84\uD2BC\uC744 \uB204\uB974\uBA74 \uD3BC\uCCD0\uC9C0\uB294 \uC791\uC740 \uC6B0\uC0B0. \uBE44 \uC624\uB294 \uB0A0 \uB3C4\uC2DC\uC758 \uCD9C\uD1F4\uADFC\uAE38\uC5D0 \uB4E4\uACE0 \uB2E4\uB2C8\uB358 \uBB3C\uAC74\uC774\uB2E4. \uB9C8\uC744 \uB3D9\uBB3C\uB4E4\uC740 \uBE44\uB97C \uD070 \uC78E\uC0AC\uADC0\uB85C \uD53C\uD574\uC11C \uCC98\uC74C \uBCF4\uB294 \uB3C4\uAD6C\uB2E4."
