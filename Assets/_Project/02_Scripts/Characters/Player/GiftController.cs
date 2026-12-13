@@ -24,8 +24,8 @@ public class GiftController : MonoBehaviour
     public bool IsGiftTarget => 
         enabled && _affinitySystem.IsTarget(_dialogueController.CurrentNpcData);
 
-    /// <summary> 오늘 이미 선물했는지 여부. </summary>
-    public bool HasGiftedToday => _affinitySystem.HasGiftedToday;
+    /// <summary> 지금 대화 중인 NPC에게 오늘 이미 선물했는지 여부. </summary>
+    public bool HasGiftedToday => _affinitySystem.HasGiftedToday(_dialogueController.CurrentNpcData);
 
     /// <summary> 지금 선물할 수 있는지 여부. NPC의 응답을 기다리는 동안에는 할 수 없음. </summary>
     public bool CanGift =>
@@ -67,7 +67,7 @@ public class GiftController : MonoBehaviour
         GiftGrade grade = npc.GetGiftGrade(item);
         if (grade == GiftGrade.None || !_inventory.TryRemove(item, 1)) return false;
 
-        _affinitySystem.ReceiveGift(grade);
+        _affinitySystem.ReceiveGift(npc, grade);
 
         Gifted?.Invoke(npc, item);
 

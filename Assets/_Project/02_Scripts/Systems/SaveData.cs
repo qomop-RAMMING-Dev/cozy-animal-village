@@ -26,14 +26,8 @@ public sealed class SaveData
     /// <summary> 열어 본 이삿짐 상자의 ID (MovingBox.BoxId). </summary>
     [JsonProperty("openedBoxIds")] public List<string> OpenedBoxIds { get; set; } = new List<string>();
 
-    /// <summary> 백당근 호감도 (0~100). </summary>
-    [JsonProperty("affinity")] public int Affinity { get; set; }
-
-    /// <summary> 마지막으로 첫 대화 호감도를 받은 날. 0이면 아직 없음. </summary>
-    [JsonProperty("lastTalkDay")] public int LastTalkDay { get; set; }
-
-    /// <summary> 마지막으로 선물한 날. 0이면 아직 없음. </summary>
-    [JsonProperty("lastGiftDay")] public int LastGiftDay { get; set; }
+    /// <summary> NPC별 호감도 상태. 키는 NPCData.NpcId. </summary>
+    [JsonProperty("affinities")] public Dictionary<string, AffinityState> Affinities { get; set; } = new Dictionary<string, AffinityState>();
 
     /// <summary> 최근 게임 사건 문장 (GameEventLog). AI 대화에 들어감. </summary>
     [JsonProperty("recentEvents")] public List<string> RecentEvents { get; set; } = new List<string>();
@@ -52,4 +46,23 @@ public sealed class SavedItem
 
     [JsonProperty("itemId")] public string ItemId { get; }
     [JsonProperty("count")] public int Count { get; }
+}
+
+/// <summary>
+/// NPC 1명의 호감도 상태.
+/// AffinitySystem의 런타임 상태이자 세이브 항목으로 씀.
+/// </summary>
+public sealed class AffinityState
+{
+    /// <summary> 호감도 (0~100). </summary>
+    [JsonProperty("value")] public int Value { get; set; }
+    
+    /// <summary> 마지막으로 첫 대화 호감도를 받은 날. 0이면 아직 없음. </summary>
+    [JsonProperty("lastTalkDay")] public int LastTalkDay { get; set; }
+    
+    /// <summary> 마지막으로 선물한 날. 0이면 아직 없음. </summary>
+    [JsonProperty("lastGiftDay")] public int LastGiftDay { get; set; }
+
+    /// <summary> 저장/불러오기 때 런타임 상태와 세이브 데이터가 같은 객체를 공유하지 않도록 복사함. </summary>
+    public AffinityState Clone() => (AffinityState)MemberwiseClone();
 }
