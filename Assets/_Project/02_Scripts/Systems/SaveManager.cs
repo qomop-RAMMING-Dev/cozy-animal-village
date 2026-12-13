@@ -119,7 +119,7 @@ public class SaveManager : MonoBehaviour
 
         // Restore는 null을 빈 목록으로 처리하므로 옛 세이브도 그대로 넘김.
         _questManager.Restore(data.CompletedQuestIds);
-        _affinitySystem.Restore(data.Affinity, data.LastTalkDay, data.LastGiftDay);
+        _affinitySystem.Restore(data.Affinities);
         _gameEventLog.Restore(data.RecentEvents);
 
         // 상자는 퀘스트보다 먼저 복원해도 됨.
@@ -158,9 +158,7 @@ public class SaveManager : MonoBehaviour
             ElapsedMinutes = _timeManager.ElapsedMinutes,
             DepletedResources = _resourceRespawner.GetDepletedIndices(),
             CompletedQuestIds = _questManager.GetCompletedQuestIds(),
-            Affinity = _affinitySystem.Value,
-            LastTalkDay = _affinitySystem.LastTalkDay,
-            LastGiftDay = _affinitySystem.LastGiftDay,
+            Affinities = _affinitySystem.GetStates(),
             RecentEvents = _gameEventLog.GetEvents(),
         };
 

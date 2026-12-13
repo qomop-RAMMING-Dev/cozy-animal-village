@@ -4737,7 +4737,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AffinitySystem
   _settings: {fileID: 11400000, guid: ebe85e8a4ec3f21409859fb85bcc36d8, type: 2}
-  _targetNpc: {fileID: 11400000, guid: 9c796a5a8bba96a40a76668fd02da061, type: 2}
+  _targetNpcs:
+  - {fileID: 11400000, guid: 9c796a5a8bba96a40a76668fd02da061, type: 2}
+  _questRewardNpc: {fileID: 11400000, guid: 9c796a5a8bba96a40a76668fd02da061, type: 2}
   _dialogueController: {fileID: 1937579269}
   _questManager: {fileID: 976250506}
   _timeManager: {fileID: 1374432832}
