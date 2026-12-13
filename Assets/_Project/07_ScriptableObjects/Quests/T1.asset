@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: T1
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
   _questId: t1_welcome
-  _title: 
-  _description: 
+  _title: "\uBC31\uB2F9\uADFC\uC5D0\uAC8C \uC778\uC0AC\uD558\uAE30"
+  _description: "\uB9C8\uC744 \uAD11\uC7A5\uC758 \uBC31\uB2F9\uADFC\uC5D0\uAC8C \uB9D0\uC744 \uAC78\uC5B4 \uBCF4\uC790."
   _objectiveType: 0
   _targetItem: {fileID: 0}
   _targetAmount: 1
-  _completeLine: 
+  _completeLine: "\uC5B4? \uC5B4\uC5B4?! \uB108 \uC0C8\uB85C \uC774\uC0AC \uC628 \uC778\uAC04\uC774\uC9C0? \uB098\uB294 \uBC31\uB2F9\uADFC\uC774\uC57C! \uC9D1 \uAFB8\uBBF8\uB824\uBA74 \uB098\uBB34\uAC00 \uD544\uC694\uD558\uACA0\uB2E4. \uB098\uBB34 5\uAC1C\uB9CC \uBAA8\uC544 \uC62C\uB798?"
   _rewardPinecones: 20
   _rewardAffinity: 0
   _villageProgressText: 
