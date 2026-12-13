@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: NPC_TestCat
       objectReference: {fileID: 0}
+    - target: {fileID: 3793342764192329054, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 2426889602553627492, guid: d050a5e22992b82409c324947af31cf6, type: 3}
     - target: {fileID: 3953284338603758991, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -52,6 +56,30 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6630102142007840473, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_Materials.Array.size
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 6630102142007840473, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 9f78e45f8672aff4bb68024de79070b4, type: 2}
+    - target: {fileID: 6630102142007840473, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b76b7b4f2025c044cb63e6653c4fbf5c, type: 2}
+    - target: {fileID: 6630102142007840473, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: afc6848567524dc4ea56c482460b5ecf, type: 2}
+    - target: {fileID: 6630102142007840473, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 99aeede66e459ac44aae7e956d73c2c7, type: 2}
+    - target: {fileID: 6630102142007840473, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: 'm_Materials.Array.data[4]'
+      value: 
+      objectReference: {fileID: 2100000, guid: cc5bbac2f2509274680321976e751064, type: 2}
     - target: {fileID: 7484568217499449451, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
       propertyPath: _data
       value: 
