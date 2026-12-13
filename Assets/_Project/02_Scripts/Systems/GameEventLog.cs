@@ -9,9 +9,9 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public class GameEventLog : MonoBehaviour
 {
-    // Server/schemas.py의 MAX_LIST_ITEMS, MAX_LIST_ITEM_LENGTH와 같은 값.
+    // Server/schemas.py의 MAX_LIST_ITEMS, MAX_EVENT_LENGTH와 같은 값.
     private const int MAX_EVENTS = 10;
-    private const int MAX_EVENT_LENGTH = 100;
+    private const int MAX_EVENT_LENGTH = 200;
 
     [SerializeField] private QuestManager _questManager;
     [SerializeField] private GiftController _giftController;
@@ -65,7 +65,13 @@ public class GameEventLog : MonoBehaviour
 
     private void OnGifted(NPCData npc, ItemData item)
     {
-        Record($"플레이어가 {npc.DisplayName}에게 {item.DisplayName}을(를) 선물함.");
+        string text = $"플레이어가 {npc.DisplayName}에게 {item.DisplayName}을(를) 선물함.";
+        
+        // 바깥세상 물건처럼 설명이 있는 아이템은 NPC가 사연을 알 수 있도록 덧붙임.
+        if (!string.IsNullOrWhiteSpace(item.Description))
+            text += $" (물건 이야기: {item.Description.Trim()})";
+
+        Record(text);
     }
 
     private void Record(string text)
