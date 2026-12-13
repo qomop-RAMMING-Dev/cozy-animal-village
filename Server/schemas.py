@@ -194,6 +194,8 @@ class DialogueEndRequest(CamelModel):
     
     save_id: Identifier
     npc_id: Identifier
+    # 선물, 퀘스트처럼 대화 밖에서 함께 한 일. 없으면 대화만으로 정리함 (예전 클라이언트 호환).
+    recent_events: list[EventText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
 
 
 class DialogueEndResponse(CamelModel):
