@@ -146,15 +146,18 @@ public sealed class RollbackRequest
 
 /// <summary>
 /// 대화가 끝났을 때 아직 정리하지 않은 대화를 장기 기억으로 요약하라는 요청 (POST /dialogue/end).
+/// 최근 사건도 함께 보낸 선물, 퀘스트처럼 대화 밖에서 함께 한 일이 기억에 남게 함.
 /// </summary>
 public sealed class DialogueEndRequest
 {
-    public DialogueEndRequest(string saveId, string npcId)
+    public DialogueEndRequest(string saveId, string npcId, IReadOnlyList<string> recentEvents)
     {
         SaveId = saveId;
         NpcId = npcId;
+        RecentEvents = recentEvents;
     }
     
     [JsonProperty("saveId")] public string SaveId { get; }
     [JsonProperty("npcId")] public string NpcId { get; }
+    [JsonProperty("recentEvents")] public IReadOnlyList<string> RecentEvents { get; }
 }

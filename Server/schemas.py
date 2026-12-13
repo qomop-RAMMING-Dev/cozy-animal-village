@@ -19,6 +19,9 @@ MAX_MESSAGE_LENGTH = 200
 MAX_PERSONA_LENGTH = 4000
 MAX_LIST_ITEMS = 10
 MAX_LIST_ITEM_LENGTH = 100
+# 최근 사건은 물건 설명이 붙을 수 있어 더 길게 허용함.
+# GameEventLog.MAX_EVENT_LENGTH와 같은 값.
+MAX_EVENT_LENGTH = 200
 
 # 앞뒤 공백을 지운 뒤 길이를 검사하는 문자열 타입
 Identifier = Annotated[
@@ -27,6 +30,10 @@ Identifier = Annotated[
 
 ShortText = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_LIST_ITEM_LENGTH)
+]
+
+EventText = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=MAX_EVENT_LENGTH)
 ]
 
 PlayerMessage = Annotated[
@@ -104,7 +111,7 @@ class WorldState(CamelModel):
     active_quests: list[ShortText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
     village_progress: list[ShortText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
     # 퀘스트 완료, 선물 같은 최근 사건. Unity 세이브에 들어 있어 이어하기와 함께 되돌아감.
-    recent_events: list[ShortText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
+    recent_events: list[EventText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
     
     
 class Relationship(CamelModel):
@@ -187,6 +194,8 @@ class DialogueEndRequest(CamelModel):
     
     save_id: Identifier
     npc_id: Identifier
+    # 선물, 퀘스트처럼 대화 밖에서 함께 한 일. 없으면 대화만으로 정리함 (예전 클라이언트 호환).
+    recent_events: list[EventText] = Field(default_factory=list, max_length=MAX_LIST_ITEMS)
 
 
 class DialogueEndResponse(CamelModel):

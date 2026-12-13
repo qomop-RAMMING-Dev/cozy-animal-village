@@ -133,7 +133,7 @@ async def end_dialogue(body: DialogueEndRequest, request: Request) -> DialogueEn
         return DialogueEndResponse(summarized_turns=0)
 
     try:
-        summary = await state.llm.generate_summary(state.prompt_builder.build_summary(previous, turns))
+        summary = await state.llm.generate_summary(state.prompt_builder.build_summary(previous, turns, body.recent_events))
     except LlmError as e:
         # 정리하지 못한 턴은 그대로 남아 다음 대화 종료 때 다시 정리함
         logger.warning("기억 정리 실패 save=%s npc=%s: %s", body.save_id, body.npc_id, e)

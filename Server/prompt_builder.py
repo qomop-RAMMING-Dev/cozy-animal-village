@@ -72,12 +72,14 @@ class PromptBuilder:
         messages.append({"role": "user", "content": request.message})
         return messages
     
-    def build_summary(self, previous: MemorySnapshot | None, turns: list[ConversationTurn]) -> list[dict]:
-        """이전 기억과 새 대화를 장기 기억 정리 요청 messages로 만듦."""
+    def build_summary(self, previous: MemorySnapshot | None, turns: list[ConversationTurn], recent_events: list[str]) -> list[dict]:
+        """이전 기억, 최근 사건, 새 대화를 장기 기억 정리 요청 messages로 만듦."""
         lines = ["[이전 기억]"]
         lines.extend(self._format_items(previous.facts if previous else []))
         lines.append("[이전에 먼저 꺼내지 않기로 한 일]")
         lines.extend(self._format_items(previous.avoid_topics if previous else []))
+        lines.append("[최근 사건]")
+        lines.extend(self._format_items(recent_events))
         lines.append("[새 대화]")
         for turn in turns:
             lines.append(f"({turn.day}일차) 플레이어: {turn.player_message}")
