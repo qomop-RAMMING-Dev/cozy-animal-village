@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: T3
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
   _questId: t3_first_shopping
-  _title: 
-  _description: 
+  _title: "\uCCAB \uC7A5\uBCF4\uAE30"
+  _description: "\uD310\uB9E4\uB300\uC5D0\uC11C \uB2F9\uADFC\uC744 \uC0AC\uC11C \uBC31\uB2F9\uADFC\uC5D0\uAC8C \uC120\uBB3C\uD558\uAE30"
   _objectiveType: 2
   _targetItem: {fileID: 11400000, guid: 9fe62e9f02930a44ebe4834118afd2ae, type: 2}
   _targetAmount: 1
-  _completeLine: 
+  _completeLine: "\uB2F9\uADFC\uC774\uB2E4! \uC9C4\uC9DC \uB098 \uC8FC\uB294 \uAC70\uC57C? \uC788\uC796\uC544, \uAC15 \uAC74\uB108\uC5D0 \uAC00 \uBCF4\uACE0 \uC2F6\uC740\uB370 \uB2E4\uB9AC\uAC00 \uC5C6\uC5B4. \uB098\uBB34 20\uAC1C \uBAA8\uC544 \uC904\uB798?"
   _rewardPinecones: 30
   _rewardAffinity: 0
   _villageProgressText: 

@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: M2
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
   _questId: m2_bridge_stone
-  _title: 
-  _description: 
+  _title: "\uB2E4\uB9AC \uBCF5\uAD6C: \uB3CC"
+  _description: "\uACE1\uAD2D\uC774\uB85C \uB3CC 15\uAC1C\uB97C \uBAA8\uC544 \uBC31\uB2F9\uADFC\uC5D0\uAC8C \uAC00\uC838\uAC00\uAE30"
   _objectiveType: 1
   _targetItem: {fileID: 11400000, guid: 5210d7cf7d74ea644879d89a4e58713e, type: 2}
   _targetAmount: 15
-  _completeLine: 
+  _completeLine: "\uB2E4\uB9AC \uC644\uC131\uC774\uC57C! \uC6B0\uC640! \uB124\uAC00 \uBA3C\uC800 \uAC74\uB108\uAC00 \uBD10!"
   _rewardPinecones: 50
   _rewardAffinity: 8
-  _villageProgressText: 
+  _villageProgressText: "\uAC15 \uAC74\uB108\uD3B8\uC73C\uB85C \uAC00\uB294 \uB2E4\uB9AC\uAC00 \uC0C8\uB85C \uC0DD\uACBC\uB2E4"

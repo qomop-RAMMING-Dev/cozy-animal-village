@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: M1
   m_EditorClassIdentifier: Assembly-CSharp::QuestData
   _questId: m1_bridge_wood
-  _title: 
-  _description: 
+  _title: "\uB2E4\uB9AC \uBCF5\uAD6C: \uB098\uBB34"
+  _description: "\uB098\uBB34 20\uAC1C\uB97C \uBAA8\uC544 \uBC31\uB2F9\uADFC\uC5D0\uAC8C \uAC00\uC838\uAC00\uAE30"
   _objectiveType: 1
   _targetItem: {fileID: 11400000, guid: 7f6c4f7abfe52674f9e17304c1afa660, type: 2}
   _targetAmount: 20
-  _completeLine: 
+  _completeLine: "\uC9C4\uC9DC \uC9C4\uC9DC \uB300\uB2E8\uD558\uB2E4! \uC774\uC81C \uB3CC 15\uAC1C\uB9CC \uC788\uC73C\uBA74 \uB2E4\uB9AC\uB97C \uB193\uC744 \uC218 \uC788\uC5B4!"
   _rewardPinecones: 50
   _rewardAffinity: 8
   _villageProgressText: 
