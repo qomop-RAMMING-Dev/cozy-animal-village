@@ -698,7 +698,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 3422552064
+    rgba: 3425910876
   m_fontColor: {r: 0.36, g: 0.25, b: 0.2, a: 0.8}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1171,6 +1171,7 @@ GameObject:
   - component: {fileID: 216289835}
   - component: {fileID: 216289834}
   - component: {fileID: 216289838}
+  - component: {fileID: 216289839}
   m_Layer: 6
   m_Name: NPC_Baekdanggeun
   m_TagString: Untagged
@@ -1256,6 +1257,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::QuestGiver
   _questManager: {fileID: 976250506}
+--- !u!114 &216289839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 216289833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e350185d2314ee7418c1118c830a05f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageEventTrigger
+  _affinitySystem: {fileID: 976250508}
 --- !u!1 &227812827
 GameObject:
   m_ObjectHideFlags: 0
@@ -2034,7 +2048,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
+    rgba: 4281548892
   m_fontColor: {r: 0.36, g: 0.25, b: 0.2, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3409,7 +3423,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
+    rgba: 4281548892
   m_fontColor: {r: 0.36, g: 0.25, b: 0.2, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3546,7 +3560,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
+    rgba: 4281548892
   m_fontColor: {r: 0.36, g: 0.25, b: 0.2, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -6215,7 +6229,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
+    rgba: 4281548892
   m_fontColor: {r: 0.36, g: 0.25, b: 0.2, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -10407,7 +10421,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
+    rgba: 4281548892
   m_fontColor: {r: 0.36, g: 0.25, b: 0.2, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3

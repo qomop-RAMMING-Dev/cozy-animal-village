@@ -79,6 +79,23 @@ public class NPCData : ScriptableObject
     /// <summary> 선물 등급에 맞는 반응 대사 목록. </summary>
     public IReadOnlyList<string> GetGiftLines(GiftGrade grade) =>
         grade == GiftGrade.Liked ? _likedGiftLines : _normalGiftLines;
+    
+    /// <summary> 해당 단계에 도달했을 때 보여줄 고정 대사가 있는 이야기를 찾음. </summary>
+    public bool TryGetStageStory(RelationshipStage stage, out NpcStory story)
+    {
+        foreach (NpcStory candidate in _stories)
+        {
+            if (candidate.RequiredStage == stage
+                && !string.IsNullOrWhiteSpace(candidate.UnlockLine))
+            {
+                story = candidate;
+                return true;
+            }
+        }
+
+        story = default;
+        return false;
+    }
 
     private void OnValidate()
     {

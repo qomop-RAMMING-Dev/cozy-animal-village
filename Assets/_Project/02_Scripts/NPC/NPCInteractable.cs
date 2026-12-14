@@ -20,8 +20,11 @@ public class NPCInteractable : MonoBehaviour, IInteractable
     // 퀘스트를 주는 NPC에만 있음. 없으면 null.
     private QuestGiver _questGiver;
 
-    public string InteractionPrompt => _interactionPrompt;
+    // 단계 상승 이벤트가 있는 NPC에만 있음. 없으면 null.
+    private StageEventTrigger _stageEventTrigger;
 
+    public string InteractionPrompt => _interactionPrompt;
+    
     public Vector3 InteractionPosition =>
         _interactionPoint != null ? _interactionPoint.position : transform.position;
 
@@ -44,6 +47,7 @@ public class NPCInteractable : MonoBehaviour, IInteractable
         _interactionPrompt = string.Format(PROMPT_FORMAT, _npc.Data.DisplayName);
 
         TryGetComponent(out _questGiver);
+        TryGetComponent(out _stageEventTrigger);
     }
 
     // 대화 중에는 PlayerDialogueController가 PlayerInteractor를 비활성화하므로 별도의 제한이 필요 없음.
@@ -63,11 +67,13 @@ public class NPCInteractable : MonoBehaviour, IInteractable
             return;
         }
 
-        // 보고할 퀘스트가 있으면 완료 대사로 대화를 시작함.
-        // 없으면 null이라 평소 인사말을 씀.
+        // 첫 대사 우선순위: 퀘스트 완료 대사 -> 단계 상승 이벤트 -> 인사말(null).
+        // 퀘스트 보고로 단계가 오르면 이벤트는 다음 대화에서 나옴.
         string openingLine = null;
-        if (_questGiver != null)
-            _questGiver.TryTurnIn(out openingLine);
+        bool turnedIn = _questGiver != null && _questGiver.TryTurnIn(out openingLine);
+
+        if (!turnedIn && _stageEventTrigger != null)
+            _stageEventTrigger.TryPlay(out openingLine);
 
         dialogueController.StartDialogue(_npc, openingLine);
     }
