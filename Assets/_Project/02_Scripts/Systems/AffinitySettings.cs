@@ -24,6 +24,8 @@ public class AffinitySettings : ScriptableObject
     [Tooltip("좋아하는 선물에서 오르는 호감도.")]
     [SerializeField, Min(0)] private int _likedGiftGain = 6;
 
+    public int FriendlyThreshold => _friendlyThreshold;
+    public int BestFriendThreshold => _bestFriendThreshold;
     public int DailyTalkGain => _dailyTalkGain;
 
     /// <summary> 선물 등급에 따라 오르는 호감도. </summary>

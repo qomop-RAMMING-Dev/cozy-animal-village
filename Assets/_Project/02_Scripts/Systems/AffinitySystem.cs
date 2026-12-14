@@ -176,4 +176,31 @@ public class AffinitySystem : MonoBehaviour
         if (TryGetState(_questRewardNpc, out AffinityState state))
             Add(_questRewardNpc, state, 10);
     }
+    
+#if DEBUG
+    /// <summary>
+    /// 개발용. 퀘스트 보상 NPC(백당근)의 호감도를 다음 단계 시작값까지 올림.
+    /// 이미 절친이면 아무것도 하지 않음.
+    /// 단계 이벤트는 다음 대화 시작 때 재생됨.
+    /// </summary>
+    public void DebugRaiseToNextStage()
+    {
+        if (!TryGetState(_questRewardNpc, out AffinityState state)) return;
+
+        int target;
+        switch (_settings.GetStage(state.Value))
+        {
+            case RelationshipStage.Stranger:
+                target = _settings.FriendlyThreshold;
+                break;
+            case RelationshipStage.Friendly:
+                target = _settings.BestFriendThreshold;
+                break;
+            default:
+                return;
+        }
+
+        Add(_questRewardNpc, state, target - state.Value);
+    }
+#endif
 }

@@ -193,10 +193,4 @@ public class TimeManager : MonoBehaviour
     {
         SkipForward(MINUTES_PER_HOUR);
     }
-
-    [ContextMenu("Debug/다음 날 시작")]
-    private void DebugStartNextDay()
-    {
-        StartNextDay(0);
-    }
 }
