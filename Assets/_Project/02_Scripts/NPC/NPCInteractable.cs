@@ -23,6 +23,9 @@ public class NPCInteractable : MonoBehaviour, IInteractable
     // 단계 상승 이벤트가 있는 NPC에만 있음. 없으면 null.
     private StageEventTrigger _stageEventTrigger;
 
+    // 고정 대사만 하는 주민에게만 있음. 없으면 null.
+    private ScriptedNpc _scriptedNpc;
+
     public string InteractionPrompt => _interactionPrompt;
     
     public Vector3 InteractionPosition =>
@@ -48,6 +51,7 @@ public class NPCInteractable : MonoBehaviour, IInteractable
 
         TryGetComponent(out _questGiver);
         TryGetComponent(out _stageEventTrigger);
+        TryGetComponent(out _scriptedNpc);
     }
 
     // 대화 중에는 PlayerDialogueController가 PlayerInteractor를 비활성화하므로 별도의 제한이 필요 없음.
@@ -67,13 +71,16 @@ public class NPCInteractable : MonoBehaviour, IInteractable
             return;
         }
 
-        // 첫 대사 우선순위: 퀘스트 완료 대사 -> 단계 상승 이벤트 -> 인사말(null).
+        // 첫 대사 우선순위: 퀘스트 완료 대사 -> 단계 상승 이벤트 -> 고정 대사 -> 인사말(null).
         // 퀘스트 보고로 단계가 오르면 이벤트는 다음 대화에서 나옴.
         string openingLine = null;
         bool turnedIn = _questGiver != null && _questGiver.TryTurnIn(out openingLine);
 
         if (!turnedIn && _stageEventTrigger != null)
             _stageEventTrigger.TryPlay(out openingLine);
+
+        if (openingLine == null && _scriptedNpc != null)
+            openingLine = _scriptedNpc.GetLine();
 
         dialogueController.StartDialogue(_npc, openingLine);
     }

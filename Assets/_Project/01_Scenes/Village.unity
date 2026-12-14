@@ -1982,6 +1982,99 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1034269089171037313, guid: 28299b24b5730f647affec852e7a6ee6, type: 3}
   m_PrefabInstance: {fileID: 286703981}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &381826770
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3088059614511187087, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_Name
+      value: NPC_Bamsongi
+      objectReference: {fileID: 0}
+    - target: {fileID: 3953284338603758991, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 3953284338603758991, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3953284338603758991, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3953284338603758991, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3953284338603758991, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3953284338603758991, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3953284338603758991, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3953284338603758991, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3953284338603758991, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3953284338603758991, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6630102142007840473, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 7af8fdbb5f8c9864d9da91773e74fe2d, type: 2}
+    - target: {fileID: 7484568217499449451, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      propertyPath: _data
+      value: 
+      objectReference: {fileID: 11400000, guid: 56554772ac41be641882bf313a7965a4, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3088059614511187087, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 381826772}
+  m_SourcePrefab: {fileID: 100100000, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+--- !u!1 &381826771 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3088059614511187087, guid: e7504072209e8ad40a9f2cb8a76ac692, type: 3}
+  m_PrefabInstance: {fileID: 381826770}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &381826772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 381826771}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b1f603e88a5470ea9aa6bf0c4b46c5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ScriptedNpc
+  _questManager: {fileID: 976250506}
+  _openUpQuest: {fileID: 11400000, guid: 5717080cf1755c245bffa2fd772772a0, type: 2}
+  _waryLines:
+  - "\u2026\uC778\uAC04\uC774\uB124. \uB108\uBB34 \uAC00\uAE4C\uC774 \uC624\uC9C0 \uB9C8."
+  - "\uBC31\uB2F9\uADFC\uC774\uB791 \uB2E4\uB2C8\uB294 \uAC74 \uC54C\uC544. \uADF8\uB798\uB3C4 \uC544\uC9C1\uC740 \uBAA8\uB974\uACA0\uC5B4."
+  _friendlyLines:
+  - "\uB2E4\uB9AC\u2026 \uB124\uAC00 \uACE0\uCCE4\uB2E4\uBA70? \u2026\uACE0\uB9C8\uC6CC."
+  - "\uAC15 \uAC74\uB108\uD3B8 \uAC00\uBD24\uC5B4? \uC0B0\uB538\uAE30\uAC00 \uB9CE\uB354\uB77C."
 --- !u!1 &386200819
 GameObject:
   m_ObjectHideFlags: 0
@@ -10517,3 +10610,4 @@ SceneRoots:
   - {fileID: 1944054515}
   - {fileID: 1318259675}
   - {fileID: 1704707167}
+  - {fileID: 381826770}

@@ -199,7 +199,12 @@ public class PlayerDialogueController : MonoBehaviour
 
         if (_aiChatClient == null || !npcData.UsesAiChat)
         {
-            ReceiveNpcReply(GetFallbackLine(npcData));
+            // 고정 대사 주민은 태도에 맞는 대사로, 나머지는 대체 대사로 답함.
+            string line = _currentNpc.TryGetComponent(out ScriptedNpc scriptedNpc)
+                ? scriptedNpc.GetLine()
+                : null;
+            
+            ReceiveNpcReply(line ?? GetFallbackLine(npcData));
             return;
         }
 
