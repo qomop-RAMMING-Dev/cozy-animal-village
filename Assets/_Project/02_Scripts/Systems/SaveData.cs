@@ -63,6 +63,9 @@ public sealed class AffinityState
     /// <summary> 마지막으로 선물한 날. 0이면 아직 없음. </summary>
     [JsonProperty("lastGiftDay")] public int LastGiftDay { get; set; }
 
+    /// <summary> 단계 상승 이벤트를 마지막으로 본 단계. 옛 세이브에는 없으므로 Stranger로 읽힘. </summary>
+    [JsonProperty("seenStage")] public RelationshipStage SeenStage { get; set; }
+
     /// <summary> 저장/불러오기 때 런타임 상태와 세이브 데이터가 같은 객체를 공유하지 않도록 복사함. </summary>
     public AffinityState Clone() => (AffinityState)MemberwiseClone();
 }

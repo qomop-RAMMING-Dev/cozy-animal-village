@@ -27,6 +27,9 @@ public class AffinitySystem : MonoBehaviour
 
     private readonly Dictionary<NPCData, AffinityState> _states = new Dictionary<NPCData, AffinityState>();
 
+    /// <summary> 단계 상승 이벤트를 보여줬을 때 호출됨. 사건 기억 기록용. </summary>
+    public event Action<NPCData, NpcStory> StageEventShown;
+
     private void Awake()
     {
         if (_settings == null || _questRewardNpc == null || _dialogueController == null
@@ -86,6 +89,31 @@ public class AffinitySystem : MonoBehaviour
 
         state.LastGiftDay = _timeManager.Day;
         Add(npc, state, _settings.GetGiftGain(grade));
+    }
+    
+    /// <summary>
+    /// 아직 보지 않은 단계 상승 이벤트를 하나 꺼내고 본 것으로 기록함.
+    /// 고정 대사가 없는 단계는 건너뜀.
+    /// </summary>
+    public bool TryTakeStageEvent(NPCData npc, out NpcStory story)
+    {
+        story = default;
+        if (!TryGetState(npc, out AffinityState state)) return false;
+
+        RelationshipStage current = _settings.GetStage(state.Value);
+
+        // 디버그 등으로 두 단계를 한 번에 넘었으면, 대화 한 번에 낮은 단계부터 하나씩 보여줌.
+        while (state.SeenStage < current)
+        {
+            state.SeenStage++;
+            if (npc.TryGetStageStory(state.SeenStage, out story))
+            {
+                StageEventShown?.Invoke(npc, story);
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary> 불러오기 전용. 저장된 NPC별 호감도 상태를 적용함. 세이브에 없는 NPC는 초기 상태로 둠. </summary>
