@@ -177,7 +177,7 @@ public class AffinitySystem : MonoBehaviour
             Add(_questRewardNpc, state, 10);
     }
     
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if DEBUG
     /// <summary>
     /// 개발용. 퀘스트 보상 NPC(백당근)의 호감도를 다음 단계 시작값까지 올림.
     /// 이미 절친이면 아무것도 하지 않음.

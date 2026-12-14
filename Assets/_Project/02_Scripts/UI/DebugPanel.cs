@@ -46,7 +46,7 @@ public class DebugPanel : MonoBehaviour
 
     private void Awake()
     {
-#if !(UNITY_EDITOR || DEVELOPMENT_BUILD)
+#if !DEBUG
         // 릴리스 빌드에서는 패널을 숨기고 아무 입력도 받지 않음.
         if (_panelRoot != null)
             _panelRoot.SetActive(false);
@@ -165,7 +165,7 @@ public class DebugPanel : MonoBehaviour
 
     private void HandleRaiseAffinityClicked()
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if DEBUG
         _affinitySystem.DebugRaiseToNextStage();
 #endif        
     }
@@ -178,7 +178,7 @@ public class DebugPanel : MonoBehaviour
 
     private void HandleCompleteQuestClicked()
     {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if DEBUG
         _questManager.DebugCompleteActiveQuest();
 #endif        
     }
