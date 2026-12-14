@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// 퀘스트 완료, 선물 같은 게임 사건을 문장으로 기록하는 컴포넌트.
+/// 퀘스트 완료, 선물, 단계 상승 이벤트 같은 게임 사건을 문장으로 기록하는 컴포넌트.
 /// 세이브에 함께 저장되므로 이어하기 때 저장 이후의 사건은 사라짐.
 /// AI 대화 요청에 최근 있었던 일로 들어감.
 /// </summary>
@@ -15,6 +15,7 @@ public class GameEventLog : MonoBehaviour
 
     [SerializeField] private QuestManager _questManager;
     [SerializeField] private GiftController _giftController;
+    [SerializeField] private AffinitySystem _affinitySystem;
     [SerializeField] private TimeManager _timeManager;
     
     // 오래된 사건부터 놓임. 가득 차면 가장 오래된 사건을 지움.
@@ -22,7 +23,8 @@ public class GameEventLog : MonoBehaviour
 
     private void Awake()
     {
-        if (_questManager == null || _giftController == null || _timeManager == null)
+        if (_questManager == null || _giftController == null
+           || _affinitySystem == null || _timeManager == null)
         {
             Debug.LogError($"[{nameof(GameEventLog)}] 필요한 참조가 할당되지 않았습니다.", this);
             enabled = false;
@@ -33,6 +35,7 @@ public class GameEventLog : MonoBehaviour
     {
         _questManager.QuestCompleted += OnQuestCompleted;
         _giftController.Gifted += OnGifted;
+        _affinitySystem.StageEventShown += OnStageEventShown;
     }
 
     private void OnDisable()
@@ -42,6 +45,9 @@ public class GameEventLog : MonoBehaviour
 
         if (_giftController != null)
             _giftController.Gifted -= OnGifted;
+
+        if (_affinitySystem != null)
+            _affinitySystem.StageEventShown -= OnStageEventShown;
     }
 
     /// <summary> 저장과 AI 요청용. 최근 사건 목록의 복사본. </summary>
@@ -72,6 +78,11 @@ public class GameEventLog : MonoBehaviour
             text += $" (물건 이야기: {item.Description.Trim()})";
 
         Record(text);
+    }
+
+    private void OnStageEventShown(NPCData npc, NpcStory story)
+    {
+        Record($"{npc.DisplayName}이(가) 플레이어에게 처음으로 속마음을 털어놓음: {story.Text.Trim()}");
     }
 
     private void Record(string text)

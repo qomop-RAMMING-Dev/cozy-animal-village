@@ -4779,6 +4779,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameEventLog
   _questManager: {fileID: 976250506}
   _giftController: {fileID: 1937579273}
+  _affinitySystem: {fileID: 976250508}
   _timeManager: {fileID: 1374432832}
 --- !u!1 &988893545
 GameObject:
