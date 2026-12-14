@@ -192,11 +192,13 @@ public class QuestManager : MonoBehaviour
         }
     }
 
-    // 테스트용: 플레이 중 Inspector의 컴포넌트 메뉴(:)로 실행함.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // 테스트용: Inspector의 컴포넌트 메뉴(:)와 DebugPanel에서 실행함.
     [ContextMenu("Debug/현재 퀘스트 완료")]
-    private void DebugCompleteActiveQuest()
+    public void DebugCompleteActiveQuest()
     {
         if (ActiveQuest != null)
             CompleteActiveQuest();
     }
+#endif
 }

@@ -201,14 +201,25 @@ public class SleepController : MonoBehaviour
     }
 
     /// <summary>
+    /// 다음 날 하루 시작 시각까지 잠듦.
+    /// 02:00 자동 잠듦과 같은 경로라 저장과 침대 옆 이동이 함께 처리됨.
+    /// </summary>
+    public void SleepUntilNextMorning()
+    {
+        if (!enabled) return;
+        
+        _timeManager.StartNextDay(0);
+        FinishSleep();
+    }
+
+    /// <summary>
     /// 하루 종료 시각에 도달하면 선택지 없이 잠들어, 다음 날 하루 시작 시각에 침대 옆에서 깸.
     /// </summary>
     private void OnDayEndReached()
     {
         // 메뉴와 대화 중에는 시계가 멈춰 있어 이 경우가 생기지 않음.
         // 나중에 대화 중에도 시간이 흐르게 바꾸면(DialogueTimePause 제거) 여기서 대화를 먼저 끝내야 함.
-        _timeManager.StartNextDay(0);
-        FinishSleep();
+        SleepUntilNextMorning();
     }
 
     /// <summary>
