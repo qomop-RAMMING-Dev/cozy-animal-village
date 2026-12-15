@@ -3,12 +3,13 @@ using UnityEngine;
 
 /// <summary>
 /// "곡괭이가 필요해" 같은 짧은 안내 문구를 일정 시간 동안 표시하는 UI 컴포넌트.
-/// PlayerInteractor의 상호작용 막힘 안내와 QuestManager의 퀘스트 완료 알림을 표시하며, 다른 기능에서도 Show()로 사용할 수 있음.
+/// PlayerInteractor의 상호작용 막힘 안내, QuestManager의 퀘스트 완료 알림, SellStand의 판매 알림을 표시하며, 다른 기능에서도 Show()로 사용할 수 있음.
 /// </summary>
 public class NotificationView : MonoBehaviour
 {
     [SerializeField] private PlayerInteractor _interactor;
     [SerializeField] private QuestManager _questManager;
+    [SerializeField] private SellStand _sellStand;
 
     [Tooltip("안내 중에만 표시되는 패널. 이 컴포넌트가 붙은 오브젝트의 자식이어야 함.")]
     [SerializeField] private GameObject _notificationPanel;
@@ -25,7 +26,7 @@ public class NotificationView : MonoBehaviour
 
     private void Awake()
     {
-        if (_interactor == null || _questManager == null
+        if (_interactor == null || _questManager == null || _sellStand == null
                                 || _notificationPanel == null || _messageText == null)
         {
             Debug.LogError($"[{nameof(NotificationView)}] 필요한 참조가 할당되지 않았습니다.", this);
@@ -48,6 +49,7 @@ public class NotificationView : MonoBehaviour
     {
         _interactor.InteractionBlocked += Show;
         _questManager.QuestCompleted += OnQuestCompleted;
+        _sellStand.Sold += OnSold;
     }
 
     private void OnDisable()
@@ -58,6 +60,9 @@ public class NotificationView : MonoBehaviour
 
         if (_questManager != null)
             _questManager.QuestCompleted -= OnQuestCompleted;
+
+        if (_sellStand != null)
+            _sellStand.Sold -= OnSold;
 
         if (_notificationPanel != null)
             _notificationPanel.SetActive(false);
@@ -100,4 +105,7 @@ public class NotificationView : MonoBehaviour
         
         Show(message, _questDisplayDuration);
     }
+
+    // 판매 순간에 1번만 만드는 문자열이라 할당을 따로 줄이지 않음.
+    private void OnSold(int pinecones) => Show($"채집물을 팔았어. 솔방울 +{pinecones}");
 }

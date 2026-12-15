@@ -18,8 +18,12 @@ public class ItemData : ScriptableObject
     [Tooltip("아이템 설명. AI 대화 프롬프트에도 사용됨.")]
     [SerializeField, TextArea(2, 4)] private string _description;
 
+    [Tooltip("판매대에서 1개당 받는 솔방울 개수. 0이면 팔 수 없음. 판매대 구매가보다 낮게 둬야 사고팔기 차익이 생기지 않음.")]
+    [SerializeField, Min(0)] private int _sellPrice;
+
     public string ItemId => _itemId;
     public string DisplayName => _displayName;
     public Sprite Icon => _icon;
     public string Description => _description;
+    public int SellPrice => _sellPrice;
 }
