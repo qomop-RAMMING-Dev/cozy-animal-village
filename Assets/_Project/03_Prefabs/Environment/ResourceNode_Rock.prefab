@@ -158,7 +158,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ResourceNode
   _item: {fileID: 11400000, guid: 5210d7cf7d74ea644879d89a4e58713e, type: 2}
-  _amount: 1
+  _amount: 2
   _requiredTool: {fileID: 11400000, guid: 827d38c4da24038428af4f88d20d641e, type: 2}
   _holdDuration: 1.5
   _interactionPrompt: "\uB3CC \uCE90\uAE30"
