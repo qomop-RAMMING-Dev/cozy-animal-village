@@ -26,6 +26,11 @@ public class TitleMenuView : MonoBehaviour
     [SerializeField] private Button _confirmYesButton;
     [SerializeField] private Button _confirmNoButton;
 
+    [Header("Settings")] [Tooltip("설정 버튼을 누르면 여는 패널. 이 컴포넌트가 붙은 오브젝트나 그 부모이면 안 됨.")]
+    [SerializeField] private GameObject _settingsPanel;
+    [SerializeField] private Button _settingsButton;
+    [SerializeField] private Button _settingsCloseButton;
+    
     [Header("AI Chat")]
     [Tooltip("처음부터를 고르면 이전 세이브의 서버 대화 기록을 지우는 데 씀. 비어있으면 서버 기록은 남음 (게임 진행에는 영향 없음).")]
     [SerializeField] private AiChatSettings _aiChatSettings;
@@ -36,7 +41,8 @@ public class TitleMenuView : MonoBehaviour
     private void Awake()
     {
         if (_continueButton == null || _newGameButton == null || _quitButton == null
-            || _confirmPanel == null || _confirmYesButton == null || _confirmNoButton == null)
+            || _confirmPanel == null || _confirmYesButton == null || _confirmNoButton == null
+            || _settingsPanel == null || _settingsButton == null || _settingsCloseButton == null)
         {
             Debug.LogError($"[{nameof(TitleMenuView)}] 필요한 참조가 할당되지 않았습니다.", this);
             enabled = false;
@@ -44,9 +50,9 @@ public class TitleMenuView : MonoBehaviour
         }
 
         // 패널이 자기 자신이면, 숨기는 순간 OnDisable이 호출되어 버튼 구독이 끊어짐.
-        if (_confirmPanel == gameObject)
+        if (_confirmPanel == gameObject || _settingsPanel == gameObject)
         {
-            Debug.LogError($"[{nameof(TitleMenuView)}] Confirm Panel은 자식 오브젝트여야 합니다.", this);
+            Debug.LogError($"[{nameof(TitleMenuView)}] 패널은 이 컴포넌트가 붙은 오브젝트와 달라야 합니다.", this);
             enabled = false;
             return;
         }
@@ -56,6 +62,7 @@ public class TitleMenuView : MonoBehaviour
             Debug.LogError($"[{nameof(TitleMenuView)}] '{_gameSceneName}' 씬을 불러올 수 없습니다. Build Settings를 확인하세요.", this);
 
         _confirmPanel.SetActive(false);
+        _settingsPanel.SetActive(false);
     }
 
     private void OnEnable()
@@ -65,6 +72,8 @@ public class TitleMenuView : MonoBehaviour
         _quitButton.onClick.AddListener(HandleQuitClicked);
         _confirmYesButton.onClick.AddListener(HandleConfirmYesClicked);
         _confirmNoButton.onClick.AddListener(HandleConfirmNoClicked);
+        _settingsButton.onClick.AddListener(HandleSettingsClicked);
+        _settingsCloseButton.onClick.AddListener(HandleSettingsCloseClicked);
 
         // 숨김 버튼은 Layout Group이 건너뛰므로 남은 버튼이 빈칸 없이 붙음.
         _continueButton.gameObject.SetActive(SaveFile.Exists);
@@ -83,6 +92,10 @@ public class TitleMenuView : MonoBehaviour
             _confirmYesButton.onClick.RemoveListener(HandleConfirmYesClicked);
         if (_confirmNoButton != null)
             _confirmNoButton.onClick.RemoveListener(HandleConfirmNoClicked);
+        if (_settingsButton != null)
+            _settingsButton.onClick.RemoveListener(HandleSettingsClicked);
+        if (_settingsCloseButton != null)
+            _settingsCloseButton.onClick.RemoveListener(HandleSettingsCloseClicked);
     }
 
     private void HandleContinueClicked()
@@ -94,7 +107,7 @@ public class TitleMenuView : MonoBehaviour
     {
         // 지울 세이브가 없으면 확인할 필요 없이 바로 시작함.
         if (SaveFile.Exists)
-            SetConfirmVisible(true);
+            SetPanelVisible(_confirmPanel, true);
         else
             LoadGameScene();
     }
@@ -107,7 +120,7 @@ public class TitleMenuView : MonoBehaviour
         // 지우지 못한 채 시작하면 게임 씬이 이전 세이브를 불러오므로 진행하지 않음.
         if (!SaveFile.TryDelete())
         {
-            SetConfirmVisible(false);
+            SetPanelVisible(_confirmPanel, false);
             return;
         }
 
@@ -119,9 +132,17 @@ public class TitleMenuView : MonoBehaviour
 
     private void HandleConfirmNoClicked()
     {
-        SetConfirmVisible(false);
+        SetPanelVisible(_confirmPanel, false);
+    }
 
+    private void HandleSettingsClicked()
+    {
+        SetPanelVisible(_settingsPanel, true);
+    }
 
+    private void HandleSettingsCloseClicked()
+    {
+        SetPanelVisible(_settingsPanel, false);
     }
 
     private void HandleQuitClicked()
@@ -133,13 +154,13 @@ public class TitleMenuView : MonoBehaviour
 #endif
     }
 
-    private void SetConfirmVisible(bool visible)
+    private void SetPanelVisible(GameObject panel, bool visible)
     {
         // 숨겨진 버튼이 선택된 채로 남지 않게 함.
         if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(null);
 
-        _confirmPanel.SetActive(visible);
+        panel.SetActive(visible);
     }
 
     private void LoadGameScene()
