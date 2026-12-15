@@ -8,16 +8,16 @@ using UnityEngine.InputSystem;
 /// </summary>
 public class PlayerInputReader : MonoBehaviour, GameInput.IGameplayActions
 {
-    /// <summary> 상호작용 키(F)를 눌렀을 때 호출됨. </summary>
+    /// <summary> 상호작용 키를 눌렀을 때 호출됨. </summary>
     public event Action InteractPressed;
 
-    /// <summary> 상호작용 키(F)에서 손을 뗐을 때 호출됨. 홀드 취소에 사용함. </summary>
+    /// <summary> 상호작용 키에서 손을 뗐을 때 호출됨. 홀드 취소에 사용함. </summary>
     public event Action InteractReleased;
 
-    /// <summary> 도구 휠 키(Tab)를 눌렀을 때 호출됨. </summary>
+    /// <summary> 도구 휠 키를 눌렀을 때 호출됨. </summary>
     public event Action ToolWheelPressed;
 
-    /// <summary> 도구 휠 키(Tab)에서 손을 뗐을 때 호출됨. 선택 확정에 사용함. </summary>
+    /// <summary> 도구 휠 키에서 손을 뗐을 때 호출됨. 선택 확정에 사용함. </summary>
     public event Action ToolWheelReleased;
 
     public Vector2 MoveInput { get; private set; }
@@ -26,11 +26,15 @@ public class PlayerInputReader : MonoBehaviour, GameInput.IGameplayActions
     public float ZoomInput { get; private set; }
     public Vector2 PointerPosition { get; private set; }
 
+    /// <summary> 현재 상호작용 키의 표시 이름(예: F). 안내 UI에 사용함. </summary>
+    public string InteractKeyName => _gameInput.Gameplay.Interact.GetBindingDisplayString();
+
     private GameInput _gameInput;
 
     private void Awake()
     {
         _gameInput = new GameInput();
+        GameSettings.ApplyBindingOverrides(_gameInput.asset);
         _gameInput.Gameplay.AddCallbacks(this);
     }
 
