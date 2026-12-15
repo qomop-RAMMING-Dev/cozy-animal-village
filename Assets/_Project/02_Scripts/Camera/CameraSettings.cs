@@ -14,9 +14,6 @@ public class CameraSettings : ScriptableObject
     [Tooltip("마우스 이동 1픽셀당 상하 회전 각도 (deg)")]
     [SerializeField, Min(0f)] private float _verticalSensitivity = 0.1f;
 
-    [Tooltip("체크 시 마우스를 위로 올리면 카메라가 아래를 바라봄")]
-    [SerializeField] private bool _invertY;
-
     [Header("Zoom")]
     [Tooltip("휠 한 칸당 카메라가 가까워지거나 멀어지는 거리 (m)")]
     [SerializeField, Min(0f)] private float _zoomStep = 1f;
@@ -26,7 +23,6 @@ public class CameraSettings : ScriptableObject
 
     public float HorizontalSensitivity => _horizontalSensitivity;
     public float VerticalSensitivity => _verticalSensitivity;
-    public bool InvertY => _invertY;
     public float ZoomStep => _zoomStep;
     public float ZoomSmoothTime => _zoomSmoothTime;
 }
