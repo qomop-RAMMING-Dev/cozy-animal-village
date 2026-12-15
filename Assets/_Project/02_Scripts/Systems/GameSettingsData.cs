@@ -24,6 +24,9 @@ public sealed class GameSettingsData
 
     [JsonProperty("invertY")] public bool InvertY { get; set; }
 
+    /// <summary> Input System의 SaveBindingOverridesAsJson 결과. 비어 있으면 기본 키를 씀. </summary>
+    [JsonProperty("bindingOverrides")] public string BindingOverridesJson { get; set; }
+
     // ---- 화면 ----
 
     [JsonProperty("screenMode")] public FullScreenMode ScreenMode { get; set; } = FullScreenMode.FullScreenWindow;

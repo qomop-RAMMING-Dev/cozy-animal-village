@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 /// <summary>
 /// 현재 설정 값을 들고 있고, 화면·프레임·품질처럼 Unity 전역에 걸리는 설정을 적용하는 클래스.
@@ -30,6 +31,24 @@ public static class GameSettings
 
     /// <summary> Current를 고친 뒤 호출해 Changed 구독자(음량 등)에게 알림. </summary>
     public static void NotifyChanged() => Changed?.Invoke();
+
+    /// <summary>
+    /// 저장된 키 바인딩 오버라이드를 입력 에셋에 적용함. new GameInput() 직후 호출함.
+    /// </summary>
+    public static void ApplyBindingOverrides(InputActionAsset asset)
+    {
+        try
+        {
+            asset.LoadBindingOverridesFromJson(Current.BindingOverridesJson);
+        }
+        catch (Exception e)
+        {
+            // settings.json은 사용자가 직접 고칠 수 있어, 형식이 깨졌으면 기본 키로 되돌림.
+            Debug.LogWarning($"[{nameof(GameSettings)}] 키 설정을 읽지 못해 기본 키를 사용합니다: {e.Message}");
+            asset.RemoveAllBindingOverrides();
+            Current.BindingOverridesJson = null;
+        }
+    }
 
     /// <summary>
     /// 화면 모드, 해상도, 프레임 속도, 그래픽 품질, 백그라운드 실행을 적용함.
