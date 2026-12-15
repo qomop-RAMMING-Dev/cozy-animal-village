@@ -63,14 +63,18 @@ public class PlayerCameraInput : MonoBehaviour
     /// </summary>
     private void ApplyRotation(Vector2 lookInput)
     {
+        // 설정 화면의 시점 감도(기본 5 = 1배)를 CameraSettings의 기본 감도에 곱함.
+        GameSettingsData userSettings = GameSettings.Current;
+        float sensitivityScale = userSettings.LookSensitivityScale;
+
         // 마우스 delta는 이미 "이번 프레임 동안 움직인 양"이므로 Time.deltaTime을 곱하지 않음.
         // 곱하면 프레임레이트가 높을수록 회전이 느려지는 문제가 생김.
-        float yawDelta = lookInput.x * _settings.HorizontalSensitivity;
+        float yawDelta = lookInput.x * _settings.HorizontalSensitivity * sensitivityScale;
 
         // VerticalAxis 값이 클수록 카메라가 위로 올라가 아래를 내려다봄.
         // 마우스를 위로 올리면(+y) 위를 바라보도록 하려면 카메라는 내려가야 하므로 부호를 뒤집음.
-        float pitchDelta = -lookInput.y * _settings.VerticalSensitivity;
-        if (_settings.InvertY)
+        float pitchDelta = -lookInput.y * _settings.VerticalSensitivity * sensitivityScale;
+        if (userSettings.InvertY)
             pitchDelta = -pitchDelta;
 
         // ClampValue: Wrap이 켜진 좌우 축은 -180~180 범위를 순환시키고,
