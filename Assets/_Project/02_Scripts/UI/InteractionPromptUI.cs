@@ -15,9 +15,15 @@ public class InteractionPromptUI : MonoBehaviour
     [Tooltip("상호작용 안내 문구(예: 대화하기)를 표시할 텍스트")]
     [SerializeField] private TMP_Text _promptText;
 
+    [SerializeField] private PlayerInputReader _inputReader;
+
+    [Tooltip("상호작용 키 이름(예: [F])을 표시할 텍스트")]
+    [SerializeField] private TMP_Text _keyText;
+
     private void Awake()
     {
-        if (_interactor == null || _promptPanel == null || _promptText == null)
+        if (_interactor == null || _promptPanel == null || _promptText == null
+            || _inputReader == null || _keyText == null)
         {
             Debug.LogError($"[{nameof(InteractionPromptUI)}] 필요한 참조가 할당되지 않았습니다.", this);
             enabled = false;
@@ -33,6 +39,12 @@ public class InteractionPromptUI : MonoBehaviour
         }
 
         _promptPanel.SetActive(false);
+    }
+
+    private void Start()
+    {
+        // PlayerInputReader.Awake에서 키 설정이 적용된 뒤이므로 Start에서 읽음. 게임 중에는 키가 바뀌지 않음.
+        _keyText.SetText($"[{_inputReader.InteractKeyName}]");
     }
 
     private void OnEnable()

@@ -1079,6 +1079,8 @@ MonoBehaviour:
   _interactor: {fileID: 1937579267}
   _promptPanel: {fileID: 1025407440}
   _promptText: {fileID: 1288940946}
+  _inputReader: {fileID: 1937579265}
+  _keyText: {fileID: 1489896503}
 --- !u!1 &156761140
 GameObject:
   m_ObjectHideFlags: 0
