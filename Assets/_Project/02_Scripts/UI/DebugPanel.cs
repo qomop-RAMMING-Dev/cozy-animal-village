@@ -5,7 +5,7 @@ using UnityEngine.UI;
 /// <summary>
 /// 데모 시연용 디버그 패널. F1로 열고 닫음.
 /// 열려 있는 동안 시계를 멈추고 플레이어 조작을 끄며 커서를 풂.
-/// 대화, 수면 메뉴, 도구 휠이 열려 있으면 열리지 않음 (커서 및 입력 상태를 서로 덮어쓰지 않게 함).
+/// 대화, 수면 메뉴, 도구 휠, 일시정지 메뉴가 열려 있으면 열리지 않음 (커서 및 입력 상태를 서로 덮어쓰지 않게 함).
 /// 개발 빌드와 에디터에서만 동작함.
 /// </summary>
 [DisallowMultipleComponent]
@@ -121,8 +121,10 @@ public class DebugPanel : MonoBehaviour
 
     private bool TryOpen()
     {
+        // PlayerInputReader가 꺼져 있으면 일시정지 메뉴 등 다른 UI가 조작을 가져간 상태임.
         if (IsOpen || _dialogueController.IsInDialogue
-                   || _sleepController.IsMenuOpen || _toolWheelController.IsOpen)
+                   || _sleepController.IsMenuOpen || _toolWheelController.IsOpen
+                   || !_playerInputReader.enabled)
             return false;
 
         IsOpen = true;

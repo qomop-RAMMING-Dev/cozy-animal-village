@@ -20,6 +20,9 @@ public class PlayerInputReader : MonoBehaviour, GameInput.IGameplayActions
     /// <summary> 도구 휠 키에서 손을 뗐을 때 호출됨. 선택 확정에 사용함. </summary>
     public event Action ToolWheelReleased;
 
+    /// <summary> 일시정지 키(Esc)를 눌렀을 때 호출됨. </summary>
+    public event Action PausePressed;
+
     public Vector2 MoveInput { get; private set; }
     public bool IsSprintHeld { get; private set; }
     public Vector2 LookInput { get; private set; }
@@ -34,12 +37,14 @@ public class PlayerInputReader : MonoBehaviour, GameInput.IGameplayActions
     private void Awake()
     {
         _gameInput = new GameInput();
-        GameSettings.ApplyBindingOverrides(_gameInput.asset);
         _gameInput.Gameplay.AddCallbacks(this);
     }
 
     private void OnEnable()
     {
+        // 일시정지 메뉴의 설정에서 바꾼 키가 메뉴를 닫고 다시 켜질 때 바로 적용되도록 켤 때마다 읽음.
+        // 바인딩 변경은 액션맵이 꺼진 상태에서 해야 하므로 Enable보다 먼저 호출함.
+        GameSettings.ApplyBindingOverrides(_gameInput.asset);
         _gameInput.Gameplay.Enable();
     }
 
@@ -94,6 +99,12 @@ public class PlayerInputReader : MonoBehaviour, GameInput.IGameplayActions
             ToolWheelPressed?.Invoke();
         else if (context.canceled)
             ToolWheelReleased?.Invoke();
+    }
+
+    public void OnPause(InputAction.CallbackContext context)
+    {
+        if (context.performed)
+            PausePressed?.Invoke();
     }
 
     public void OnPoint(InputAction.CallbackContext context)
