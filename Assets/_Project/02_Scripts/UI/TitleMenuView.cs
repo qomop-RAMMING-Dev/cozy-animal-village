@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// 타이틀 화면의 이어하기, 처음부터, 종료 버튼을 처리하는 UI 컴포넌트.
-/// 세이브 파일이 없으면 이어하기를 막고, 처음부터는 세이브가 있을 대만 확인 창을 띄움.
+/// 세이브 파일이 없으면 이어하기를 숨기고, 처음부터는 세이브가 있을 때만 확인 창을 띄움.
 /// 씬 사이에 값을 넘기지 않으며, 게임 씬의 SaveManager가 세이브 파일 유무로 이어하기와 새 게임을 구분함.
 /// </summary>
 public class TitleMenuView : MonoBehaviour
@@ -66,7 +66,8 @@ public class TitleMenuView : MonoBehaviour
         _confirmYesButton.onClick.AddListener(HandleConfirmYesClicked);
         _confirmNoButton.onClick.AddListener(HandleConfirmNoClicked);
 
-        _continueButton.interactable = SaveFile.Exists;
+        // 숨김 버튼은 Layout Group이 건너뛰므로 남은 버튼이 빈칸 없이 붙음.
+        _continueButton.gameObject.SetActive(SaveFile.Exists);
     }
 
     private void OnDisable()
