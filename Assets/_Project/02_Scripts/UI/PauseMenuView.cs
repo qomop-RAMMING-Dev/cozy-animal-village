@@ -21,9 +21,10 @@ public class PauseMenuView : MonoBehaviour
     [SerializeField] private string _titleSceneName = "Title";
 
     // Gameplay 맵은 메뉴가 열린 동안 꺼지므로, 닫는 키는 메뉴가 열린 동안에만 켜는 별도 액션으로 받음.
+    // Button 타입이어야 함. Value 타입은 켜질 때 초기 상태 검사를 해서, 메뉴를 연 Esc 입력에 바로 닫혀 버림.
     [Tooltip("메뉴가 열려 있을 때 한 단계 뒤로 가는 키. 확인 창이면 확인 창을, 아니면 메뉴를 닫음.")]
     [SerializeField] private InputAction _backAction =
-        new InputAction("PauseMenuBack", binding: "<Keyboard>/escape");
+        new InputAction("PauseMenuBack", InputActionType.Button, "<Keyboard>/escape");
 
     [Tooltip("메뉴가 열린 동안에만 표시되는 패널. 이 컴포넌트가 붙은 오브젝트의 자식이어야 함.")]
     [SerializeField] private GameObject _menuPanel;
