@@ -17254,7 +17254,7 @@ MonoBehaviour:
   _titleSceneName: Title
   _backAction:
     m_Name: PauseMenuBack
-    m_Type: 0
+    m_Type: 1
     m_ExpectedControlType: 
     m_Id: 3c77aabd-9410-4364-bbb5-716aa7062206
     m_Processors: 
