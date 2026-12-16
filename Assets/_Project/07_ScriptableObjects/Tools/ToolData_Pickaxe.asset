@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: ToolData_Pickaxe
   m_EditorClassIdentifier: Assembly-CSharp::ToolData
   _displayName: "\uACE1\uAD2D\uC774"
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 87371c978c5548e48b29692514760f75, type: 3}

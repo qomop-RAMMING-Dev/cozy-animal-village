@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: ToolData_Axe
   m_EditorClassIdentifier: Assembly-CSharp::ToolData
   _displayName: "\uB3C4\uB07C"
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 5f06a14c6b4b58442a0fbcd79097edc9, type: 3}
