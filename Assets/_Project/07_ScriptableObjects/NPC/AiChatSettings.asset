@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c7ad1a9f0c8cded4d808e94a81e737bd, type: 3}
   m_Name: AiChatSettings
   m_EditorClassIdentifier: Assembly-CSharp::AiChatSettings
-  _serverUrl: http://127.0.0.1:8000
+  _serverUrl: https://list-manufacturers-criterion-loop.trycloudflare.com
   _timeoutSec: 15
