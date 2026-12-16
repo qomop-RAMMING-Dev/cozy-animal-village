@@ -16,8 +16,8 @@ public class TimeOfDayLighting : MonoBehaviour
     [SerializeField] private TimeOfDayLightingSettings _settings;
     [SerializeField] private Light _sun;
 
-    // 에셋 우너본이 바뀌지 않도록 만든 스카이 박스 복사본.
-    // 노출 밧이 없는 스카이박스면 null.
+    // 에셋 원본이 바뀌지 않도록 만든 스카이박스 복사본.
+    // 노출 값이 없는 스카이박스면 null.
     private Material _skyboxInstance;
 
     private void Awake()
@@ -47,6 +47,12 @@ public class TimeOfDayLighting : MonoBehaviour
 
     private void OnDisable()
     {
+        _timeManager.MinuteChanged -= Apply;
+    }
+
+    private void OnDestroy()
+    {
+        // 복사본은 Awake에서 한 번만 만들므로, 파괴도 오브젝트가 사라질 때 한 번만 함.
         if (_skyboxInstance != null)
             Destroy(_skyboxInstance);
     }
